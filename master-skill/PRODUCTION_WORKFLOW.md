@@ -116,7 +116,23 @@ This manifest covers only the six static PNG originals. It does not describe or 
 - Start with `brand_config.example.json`; keep branding disabled unless the project explicitly selects an approved asset.
 - `brand_overlay.py` supports watermark images and time-windowed animation overlays. It does **not** assemble a true opening or closing bumper.
 - Therefore, do not pass the 9:16 intro/outro MP4s to the overlay script as a substitute for timeline concatenation. Their bumper integration must be implemented and tested as a separate timeline step in the final verification phase.
-- The square GIF/MP4 may be used as a time-windowed overlay only when explicitly selected and after its actual media properties are probed.
+- The square GIF/MP4 may be used as a time-windowed overlay only when explicitly selected and after its actual media properties are probed. The current square MP4 is 10.027 seconds and includes AAC audio; the overlay path is visual-only and does not mix that audio. The GIF is 3.5 seconds, 720×720, and has an alpha-capable BGRA pixel format.
+
+### Optional 9:16 intro/outro timeline assembly
+
+The approved Shorts intro is 5.044 seconds and the outro is 10.000 seconds; both are 1080×1920 H.264 MP4s with AAC stereo audio. They are timeline segments, not overlays. After rendering the narration-led base video, assemble only the bumper(s) explicitly selected for that project:
+
+```bash
+python3 scripts/branding_timeline.py \
+  --input out/final.mp4 \
+  --intro "assets/branding/intro for shorts.mp4" \
+  --outro "assets/branding/outro for Shorts.mp4" \
+  --out out/final_branded.mp4
+```
+
+Bumper audio is silent by default; add `--include-bumper-audio` only when the project's edit explicitly calls for the supplied bumper sound. The base reel's narration/audio is retained in full. The output duration grows by the selected bumper durations (both together add about 15.044 seconds), so check the target Shorts length and hook/pacing before selecting both. The assembler normalizes to 1080×1920, 30 fps, H.264/AAC and rejects square assets as Shorts bumpers. It does not render or alter the original source files.
+
+The bumper assembler is covered by synthetic integration tests for intro/main/outro order, main-audio retention and rejection of square bumpers. Actual user-media metadata is checked by `scripts/verify_brand_media.py`; neither check substitutes for visual and sound review of a final rendered Short.
 - Watermark/animation overlays must be explicitly configured; animation entries require `approved: true`.
 - Never use `SPARKEDGE_ELECTRIC_LOGO_REVEAL_PREVIEW-1.gif`; the user explicitly rejected it. The earlier `Gemini_Generated_Gif_npeunnpeunnpeunn.gif` and `video_20261128_000538.mp4` are superseded.
 - Run the supported overlay only after the base render:
