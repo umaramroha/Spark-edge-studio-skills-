@@ -36,3 +36,10 @@ Inventory the supplied source packages, compare their actual instructions/script
 - The latest Dropbox ↔ GitHub source-folder comparison is recorded in `source-packages/IMPORT_STATUS.md`; 68 source-package files remain unstaged (45 vendor files, 18 binary assets and 5 Cinematic Skill files).
 
 **Not yet complete:** Gemini runtime and end-to-end verification of the new moving-clip path; built-in subject tracking/semantic scene selection (the Skill relies on available multimodal inspection); binary logo/watermark/GIF/MP4 transfer into the runtime project folder; full extraction/comparison of every supplied ZIP archive. Do not treat this repository as a finished production package yet.
+
+## Audio behavior
+
+- Narration is required and remains the duration master.
+- The audio pipeline runs for every narration-led video and automatically adds restrained scene-action SFX when the scene plan specifies an audible action, even when music is off.
+- Built-in Foley effects (paper/page turn, object placement, footsteps, door creak) are procedural approximations, not recorded field samples.
+- Background music is OFF by default. The user selects one of four moods when desired: Documentary, Tension, Calm, or Inspiring.
