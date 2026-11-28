@@ -36,8 +36,11 @@ def parse_cut_times(raw: str | None, cut_indices: list[int], speech_start: float
     """Validate user-supplied line-cut anchors; accept N-1 cuts or N values including line 1."""
     if not raw:
         return {}
+    parts = raw.split(",")
+    if any(not part.strip() for part in parts):
+        raise ValueError("--cuts contains an empty value; provide one numeric value per line boundary")
     try:
-        values = [float(part.strip()) for part in raw.split(",") if part.strip()]
+        values = [float(part.strip()) for part in parts]
     except ValueError as exc:
         raise ValueError("--cuts must be comma-separated numeric seconds") from exc
     if len(values) == len(cut_indices) + 1:
