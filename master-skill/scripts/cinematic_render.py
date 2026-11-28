@@ -439,6 +439,21 @@ def render_project(
     }
 
 
+def select_audio_input(project: Path, requested: str = "") -> Path:
+    """Resolve an explicit audio path or safely prefer source narration over stale mixes."""
+    if requested:
+        candidate = Path(requested)
+        if not candidate.is_absolute():
+            candidate = project / candidate
+        if not candidate.is_file():
+            raise FileNotFoundError(f"Requested audio file not found: {candidate}")
+        return candidate
+    for candidate in (project / "audio/narration.wav", project / "data/narration.wav", project / "audio/mix.wav"):
+        if candidate.is_file():
+            return candidate
+    raise FileNotFoundError("No audio file found; pass --audio")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--project", required=True)
@@ -456,19 +471,7 @@ def main() -> None:
     proj = Path(a.project).resolve()
     w, h = map(int, a.size.lower().split("x"))
 
-    if a.audio:
-        audio = Path(a.audio)
-        if not audio.is_absolute():
-            audio = proj / audio
-    else:
-        # Prefer the source narration. A stale mix.wav may contain unapproved music/SFX;
-        # callers must pass --audio audio/mix.wav when an approved mix is intended.
-        for cand in (proj / "audio/narration.wav", proj / "data/narration.wav", proj / "audio/mix.wav"):
-            if cand.is_file():
-                audio = cand
-                break
-        else:
-            raise SystemExit("No audio file found; pass --audio")
+    audio = select_audio_input(proj, a.audio)
 
     out = Path(a.out) if Path(a.out).is_absolute() else (proj / a.out)
     srt = Path(a.srt) if Path(a.srt).is_absolute() else (proj / a.srt)
