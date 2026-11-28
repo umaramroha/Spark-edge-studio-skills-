@@ -461,7 +461,9 @@ def main() -> None:
         if not audio.is_absolute():
             audio = proj / audio
     else:
-        for cand in (proj / "audio/mix.wav", proj / "audio/narration.wav", proj / "data/narration.wav"):
+        # Prefer the source narration. A stale mix.wav may contain unapproved music/SFX;
+        # callers must pass --audio audio/mix.wav when an approved mix is intended.
+        for cand in (proj / "audio/narration.wav", proj / "data/narration.wav", proj / "audio/mix.wav"):
             if cand.is_file():
                 audio = cand
                 break
