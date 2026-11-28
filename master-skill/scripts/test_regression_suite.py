@@ -249,13 +249,19 @@ def run_all(work_dir: Path) -> dict:
         "-i", "testsrc=size=320x240:rate=30:duration=3",
         "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(clip_path),
     ], check=True)
+    gif_frames = [Image.new("RGB", (160, 120), (30 + i * 60, 70, 140)) for i in range(3)]
+    gif_frames[0].save(clip_dir / "synthetic_animation.gif", save_all=True, append_images=gif_frames[1:], duration=300, loop=0, disposal=2)
+    Image.new("RGB", (300, 200), (120, 80, 40)).save(clip_dir / "reference_still.png")
     subprocess.run([
         sys.executable, str(SCRIPTS_DIR / "media_intake.py"),
         "--project", str(rp), "--input", "media", "--sample-count", "3",
     ], check=True)
     inventory = json.loads((rp / "media_intake/media_inventory.json").read_text(encoding="utf-8"))
-    assert inventory["file_count"] == 1 and inventory["usable_count"] == 1
-    assert len(inventory["files"][0]["sample_frames"]) == 3
+    assert inventory["file_count"] == 3 and inventory["usable_count"] == 3
+    video_records = [record for record in inventory["files"] if record["kind"] == "video"]
+    image_records = [record for record in inventory["files"] if record["kind"] == "image"]
+    assert len(video_records) == 2 and all(len(record["sample_frames"]) == 3 for record in video_records)
+    assert len(image_records) == 1 and (rp / image_records[0]["thumbnail"]).is_file()
     assert (rp / inventory["contact_sheet"]).is_file()
     (rp / "media_clips.json").write_text(json.dumps({
         "clips": [{
