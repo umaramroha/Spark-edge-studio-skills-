@@ -528,6 +528,30 @@ def run_all(work_dir: Path) -> dict:
         assert "relative path" in str(exc).lower() or "escapes" in str(exc).lower()
     results.append({"id": "REG-BRAND-ASSET-HASH", "name": "Dropbox block-hash verification, tamper detection and path safety", "status": "PASS"})
 
+    # 14. Repository branding manifest must match the current approved asset set.
+    repo_root = SCRIPTS_DIR.parent
+    brand_manifest_path = repo_root / "brand_assets_manifest.example.json"
+    brand_manifest = json.loads(brand_manifest_path.read_text(encoding="utf-8"))
+    manifest_files = [entry["file"] for entry in brand_manifest["assets"]]
+    assert len(manifest_files) == 6 and all(
+        name.startswith(("logo/", "watermark/")) for name in manifest_files
+    ), f"Static PNG manifest contains unexpected entries: {manifest_files}"
+    obsolete_names = {
+        "animations/SPARKEDGE_ELECTRIC_LOGO_REVEAL_PREVIEW-1.gif",
+        "animations/Gemini_Generated_Gif_npeunnpeunnpeunn.gif",
+        "video/video_20261128_000538.mp4",
+    }
+    assert not obsolete_names.intersection(manifest_files), "Superseded/rejected drafts must not be in the static asset manifest"
+    approved_motion = {
+        "Sparkedge logo 1 . 1 video.mp4",
+        "intro for shorts.mp4",
+        "outro for Shorts.mp4",
+        "Spark edge GIF.gif",
+    }
+    motion_root = repo_root / "assets" / "branding"
+    assert approved_motion.issubset({p.name for p in motion_root.iterdir() if p.is_file()}), "Current approved motion assets are missing"
+    results.append({"id": "REG-BRAND-MANIFEST", "name": "Static asset manifest excludes superseded drafts and all four approved motion assets are present", "status": "PASS"})
+
     _, peak_mem = tracemalloc.get_traced_memory()
     tracemalloc.stop()
     summary = {"peak_python_traced_mb": round(peak_mem / (1024 * 1024), 2), "results": results}
