@@ -49,3 +49,13 @@ Keep source files unchanged. Copy approved binary assets into the final package 
 - Updated the scripts README and Master Skill intake instructions.
 - Automated semantic scene selection remains an active multimodal-model task after contact-sheet inspection; the Python helper does not claim to understand scene meaning. Continuous subject tracking is not implemented.
 - Awaiting the new GitHub Actions regression run; actual Gemini runtime verification and inspection of the user's Dropbox-supplied animation/video binaries remain outstanding.
+
+
+## Production workflow integration (Part 5)
+
+- Added `master-skill/PRODUCTION_WORKFLOW.md` as the single end-to-end runbook: project layout, runtime preflight, media intake, scene/timing preparation, audio policy, render command, optional branding, QA and delivery.
+- Linked the runbook from the Master Skill and scripts README.
+- Corrected stale documentation that said moving-video compositing was not implemented; the current renderer accepts `media_clips.json` and composites moving clips, with static per-segment focal coordinates.
+- Clarified that continuous subject tracking is not implemented and that moving-video/branding still need a real Gemini runtime end-to-end check.
+- Clarified that `audio_pipeline.py` creates procedural music on every run; it must not be used when music is off. Narration-only renders use narration directly; SFX-only renders use `audio_engine.py` without a music file.
+- No original Skill files were changed. `original/SKILL.md` remains the immutable source.
