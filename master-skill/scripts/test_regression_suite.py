@@ -176,6 +176,16 @@ def run_all(work_dir: Path) -> dict:
     assert hindi_render_result["status"] == "ok" and hindi_render_result["video_codec"] == "h264"
     results.append({"id": "REG-06B", "name": "Production Devanagari timing CLI + complete Hindi MP4 render", "status": "PASS", "detail": hindi_render_result})
 
+    # Renderer defaults to source narration, not a stale/unapproved mix.
+    audio_select_project = work_dir / "audio_input_selection"
+    narration_choice = make_synthetic_narration(audio_select_project / "audio/narration.wav", duration=1.5)
+    mix_choice = make_synthetic_narration(audio_select_project / "audio/mix.wav", duration=1.5)
+    assert cinematic_render.select_audio_input(audio_select_project) == narration_choice
+    assert cinematic_render.select_audio_input(audio_select_project, "audio/mix.wav") == mix_choice
+    narration_choice.unlink()
+    assert cinematic_render.select_audio_input(audio_select_project) == mix_choice
+    results.append({"id": "REG-AUDIO-INPUT", "name": "Renderer prefers narration by default and accepts an explicit approved mix", "status": "PASS"})
+
     # 5. Narration duration remains the hard upper bound for SFX metadata and tails.
     assert audio_engine.narration_master_duration(6.0, 12.0) == 6.0
     for invalid_duration in (float("nan"), float("inf"), -1.0):
