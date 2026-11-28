@@ -62,8 +62,13 @@ def apply_branding(project: Path, input_video: Path, output_video: Path, config_
 
     config = json.loads(config_path.read_text(encoding="utf-8"))
     watermark = config.get("watermark")
-    animation = config.get("animation")
-    if not watermark and not animation:
+    animations = config.get("animations")
+    if animations is None:
+        legacy_animation = config.get("animation")
+        animations = [legacy_animation] if legacy_animation else []
+    if not isinstance(animations, list):
+        raise ValueError("brand_config.json animations must be a list")
+    if not watermark and not animations:
         return {"status": "skipped", "reason": "No enabled brand overlays", "output": str(input_video)}
 
     base = probe_video(input_video)
@@ -89,9 +94,11 @@ def apply_branding(project: Path, input_video: Path, output_video: Path, config_
         previous = out
         next_input += 1
 
-    if animation:
+    for animation_index, animation in enumerate(animations):
+        if not isinstance(animation, dict):
+            raise ValueError(f"Animation entry {animation_index} must be an object")
         if not bool(animation.get("approved", False)):
-            raise ValueError("Animation overlay must be explicitly approved in brand_config.json")
+            raise ValueError(f"Animation overlay {animation_index} must be explicitly approved in brand_config.json")
         source = resolve(project, str(animation["file"]))
         if not source.is_file():
             raise FileNotFoundError(f"Brand animation asset not found: {source}")
@@ -100,15 +107,17 @@ def apply_branding(project: Path, input_video: Path, output_video: Path, config_
         height = int(animation.get("height", min(480, base["height"] // 3)))
         margin = int(animation.get("margin", 0))
         if start < 0 or end <= start or end > base["duration"] + 0.05:
-            raise ValueError("Brand animation start/end must fit within the base video")
+            raise ValueError(f"Brand animation {animation_index} start/end must fit within the base video")
         if height < 16 or height > base["height"] or margin < 0:
-            raise ValueError("Invalid brand animation height/margin")
+            raise ValueError(f"Invalid brand animation {animation_index} height/margin")
         x, y = position_expr(str(animation.get("position", "center")), margin)
         cmd.extend(["-stream_loop", "-1", "-i", str(source)])
-        graph.append(f"[{next_input}:v]setpts=PTS-STARTPTS,scale=-2:{height},format=rgba[brandanim]")
+        animation_label = f"brandanim{animation_index}"
+        graph.append(f"[{next_input}:v]setpts=PTS-STARTPTS,scale=-2:{height},format=rgba[{animation_label}]")
         out = f"brandv{next_input}"
-        graph.append(f"[{previous}][brandanim]overlay=x={x}:y={y}:eof_action=pass:shortest=0:enable='between(t,{start:.3f},{end:.3f})'[{out}]")
+        graph.append(f"[{previous}][{animation_label}]overlay=x={x}:y={y}:eof_action=pass:shortest=0:enable='between(t,{start:.3f},{end:.3f})'[{out}]")
         previous = out
+        next_input += 1
 
     graph.append(f"[{previous}]format=yuv420p[vout]")
     output_video.parent.mkdir(parents=True, exist_ok=True)
@@ -141,7 +150,8 @@ def apply_branding(project: Path, input_video: Path, output_video: Path, config_
         "output": str(output_video),
         "duration_seconds": round(result["duration"], 4),
         "watermark_applied": bool(watermark),
-        "animation_applied": bool(animation),
+        "animation_applied": bool(animations),
+        "animation_count": len(animations),
         "audio_codec": result["audio_codec"],
     }
 
