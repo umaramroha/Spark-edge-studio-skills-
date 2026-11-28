@@ -82,7 +82,11 @@ def verify_assets(manifest_path: Path, branding_root: Path) -> dict:
     counts = {name: sum(1 for item in results if item["status"] == name)
               for name in ("VERIFIED", "MISSING", "SIZE_MISMATCH", "HASH_MISMATCH")}
     return {
-        "status": "ok" if counts["SIZE_MISMATCH"] == 0 and counts["HASH_MISMATCH"] == 0 else "mismatch",
+        "status": (
+            "mismatch" if counts["SIZE_MISMATCH"] or counts["HASH_MISMATCH"]
+            else "incomplete" if counts["MISSING"]
+            else "ok"
+        ),
         "branding_root": str(Path(branding_root)),
         "counts": counts,
         "assets": results,
@@ -107,7 +111,7 @@ def main() -> int:
         print(json.dumps({"status": "error", "error": f"{type(exc).__name__}: {exc}"}, indent=2))
         return 2
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    if report["status"] != "ok":
+    if report["status"] == "mismatch":
         return 1
     if args.strict and report["counts"]["MISSING"]:
         return 1
