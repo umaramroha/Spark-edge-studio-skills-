@@ -261,6 +261,8 @@ def run_all(work_dir: Path) -> dict:
             "start": 1.0,
             "end": 4.0,
             "source_start": 0.0,
+            "focus_x": 0.65,
+            "focus_y": 0.45,
         }]
     }, indent=2), encoding="utf-8")
     r_res = cinematic_render.render_project(
