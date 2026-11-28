@@ -166,11 +166,27 @@ The user must be able to hand over a complete short video (for example, a 5–30
 6. For still images, use subject-aware crop where reliable; otherwise use the existing Ken Burns treatment with safe framing.
 7. Record source filename, original duration, chosen in/out range, crop/reframe method, scene assignment and any rights/attribution information in the asset ledger.
 
+
+### Renderer clip manifest
+
+To place user-supplied moving footage on the narration timeline, create `PROJECT/media_clips.json` after inspecting the clips and selecting suitable ranges. Paths are relative to the project folder unless absolute. Timeline `start`/`end` are seconds on the narration timeline; `source_start` is seconds into the source clip. The renderer center-crops to the requested 9:16 output and ignores source-clip audio.
+
+```json
+{
+  "clips": [
+    { "file": "media/bee_closeup.mp4", "start": 1.2, "end": 4.8, "source_start": 2.0 }
+  ]
+}
+```
+
+Run the normal `cinematic_render.py` command after creating the manifest. Keep each clip's timeline range within the measured narration duration. The original source file is never modified. This first implementation uses center crop; subject-aware tracking and automatic scene ranking remain separate capabilities and must not be implied.
+
 ### Provider independence and honest status
 - Accept ordinary user-provided MP4/MOV/WebM and common image formats when the installed FFmpeg/Pillow build supports them. Probe actual support at runtime; do not promise every codec/container.
 - The user may generate assets with Gemini or another AI service and submit the resulting files. Do not require a specific generator, API key or account integration.
 - Do not require the user to trim, crop or assemble supplied clips manually when the available local tools can do so.
-- The current cinematic_render.py only loads still-image scene backgrounds. Moving-video compositing is not yet implemented in that renderer. Until a dedicated clip-processing/compositing module is added and a complete short is tested in Gemini, describe this as planned/in-progress—not as a working feature.
+- The cinematic renderer now accepts a project-local `media_clips.json` manifest and composites supplied moving clips over the generated timeline. This code change is committed, but it is not yet verified in Gemini; run the short end-to-end test before describing the full feature as production-proven.
+- Automatic visual selection is performed by the active multimodal assistant/Gemini after inspecting supplied clip frames; the renderer itself does not contain an AI scene-understanding model or subject tracker. Do not claim autonomous semantic selection or face tracking unless those tools actually ran.
 - Never use copyrighted or unclear-rights internet footage merely because it is downloadable. Use only assets whose license permits the intended reuse, and preserve required attribution. Keep internet sourcing disabled when no approved search/API route is available.
 
 ## 8. Branding
