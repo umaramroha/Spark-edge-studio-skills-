@@ -1,6 +1,6 @@
 # Source Package Import Status
 
-Last verified: 2026-11-28
+Last verified: 2026-11-28 (Dropbox ↔ GitHub file-by-file comparison)
 
 ## Dropbox originals
 
@@ -10,7 +10,7 @@ Last verified: 2026-11-28
 
 ## GitHub source staging
 
-- `source-packages/faceless-shorts/`: 122 text/source files imported and verified.
+- `source-packages/faceless-shorts/`: 124 files imported and verified.
   - Main Skill and README; all six STYLE.md guides.
   - Shared setup/voice/word scripts.
   - Deep Dive example renderer, timing/caption modules and capture/mix tools.
@@ -32,11 +32,17 @@ Last verified: 2026-11-28
   - Plugin manifests, test and GitHub workflow.
   - MIT license retained.
 
-Total staged source files: 167 (122 Faceless Shorts + 45 Cinematic Skill), excluding this status report.
+Total staged source files: 169 (124 Faceless Shorts + 45 Cinematic Skill), excluding this status report.
 
 ## Not yet imported
 
-The GitHub staging folders are **not byte-for-byte copies** of the extracted Dropbox folders. Remaining items include binary assets (style-sheet images, fonts, example images), bundled Three.js/vendor files, and additional per-style example source/data files. These remain in Dropbox; do not delete the Dropbox originals or the root ZIP backup.
+The GitHub staging folders are **not byte-for-byte copies** of the extracted Dropbox folders. A fresh path-by-path comparison found 63 Faceless Shorts files and 5 Cinematic Skill files not staged:
+
+- Faceless Shorts: 45 bundled Three.js/vendor JavaScript and license files (15 each under Deep Dive, Tall Tale and Night File), plus 18 binary assets (font files and six style-sheet images).
+- Cinematic Skill: 3 example WEBP images plus `.gitattributes` and `.gitignore`.
+- No additional non-vendor Faceless Shorts example scripts, style guides, narration data or scene source files are missing from the current staging comparison.
+
+The 45 vendor files are intentionally not copied yet: the Three.js/WebGL render paths are not verified in Gemini, so retaining the source in Dropbox avoids implying that these renderers are ready. Binary fonts and images are also left in Dropbox until a verified binary-transfer path is used. Do not delete the Dropbox originals or the root ZIP backup.
 
 ## Compatibility and safety
 
