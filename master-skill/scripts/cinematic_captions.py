@@ -5,7 +5,7 @@ Adapted from cinematic-skill-main/skills/cinematic-film/scripts/captions.py (MIT
 Copyright (c) cinematic-skill contributors. Adapted for SparkEdge Studio without Skia/Playwright.
 
 Supports:
-  - Roman Hinglish and English captions via LatinFontRenderer (Noto Sans, no RAQM/Devanagari needed)
+  - Devanagari Hindi via Noto Sans Devanagari + Pillow RAQM; Latin runs via Noto Sans
   - Four styles: highlighter, clean, paper, redbar
   - Both SparkEdge data/lines.json + data/words.json and cinematic timing.json formats
   - 1080x1920 YouTube Shorts / Reels safe-zone positioning
@@ -166,7 +166,7 @@ def write_srt(chunks: List[Dict[str, Any]], total_duration: float, out_path: Pat
 
 
 class CinematicCaptions:
-    """Pillow Latin caption renderer supporting 1080x1920 portrait and 16:9 landscape."""
+    """Pillow mixed-script caption renderer supporting 1080x1920 portrait and 16:9 landscape."""
 
     def __init__(
         self,
