@@ -34,14 +34,22 @@ def probe(path: Path) -> dict[str, Any]:
     duration = float(data.get("format", {}).get("duration") or video.get("duration") or 0)
     if not math.isfinite(duration) or duration <= 0:
         raise ValueError(f"Invalid media duration: {path}")
+    fps_raw = video.get("avg_frame_rate") or video.get("r_frame_rate") or "0/1"
+    try:
+        fps_num, fps_den = map(int, fps_raw.split("/", 1))
+        source_fps = fps_num / fps_den if fps_den else 0.0
+    except (TypeError, ValueError):
+        source_fps = 0.0
     return {"path": path, "width": width, "height": height, "duration": duration,
-            "has_audio": bool(audios), "audio_streams": audios}
+            "fps": source_fps, "has_audio": bool(audios), "audio_streams": audios}
 
 
 def assemble(base: Path, output: Path, intro: Path | None, outro: Path | None,
              include_bumper_audio: bool, width: int, height: int, fps: int,
              ffmpeg_bin: str) -> dict[str, Any]:
     base_meta = probe(base)
+    if not base_meta["has_audio"]:
+        raise ValueError("Main reel must contain its narration/audio stream")
     if abs(base_meta["width"] / base_meta["height"] - 9 / 16) > 0.02:
         raise ValueError("Main reel must be portrait 9:16 before bumper assembly")
     segments: list[tuple[str, dict[str, Any], bool]] = []
@@ -106,6 +114,8 @@ def assemble(base: Path, output: Path, intro: Path | None, outro: Path | None,
             )
         if not final_meta["has_audio"]:
             raise RuntimeError("Final output is missing its audio stream")
+        if (final_meta["width"], final_meta["height"]) != (width, height):
+            raise RuntimeError("Final output dimensions mismatch")
         if final_meta["duration"] + 0.01 < base_meta["duration"]:
             raise RuntimeError("Final output is shorter than the source reel; narration may have been truncated")
         tmp.replace(output)
