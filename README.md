@@ -11,7 +11,7 @@ This repository consolidates the user's existing SparkEdge Studio video-generati
 
 ## Required final deliverable
 
-One consolidated Master Skill that retains the original workflow and integrates the best compatible features from the supplied Skills, plus the supplied channel branding assets (intro/start, outro, GIF/video assets, and watermark).
+One consolidated Master Skill that retains the original workflow and integrates the best compatible features from the supplied Skills, plus the separately created Dropbox channel branding assets (logo variants, intro/start, outro, GIF/video assets, and watermark).
 
 ## Branding and output constraints
 
