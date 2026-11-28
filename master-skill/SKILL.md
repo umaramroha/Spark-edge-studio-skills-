@@ -179,17 +179,17 @@ The helper writes `PROJECT/media_intake/media_inventory.json`, sampled video fra
 
 ### Renderer clip manifest
 
-To place user-supplied moving footage on the narration timeline, create `PROJECT/media_clips.json` after inspecting the clips and selecting suitable ranges. Paths are relative to the project folder unless absolute. Timeline `start`/`end` are seconds on the narration timeline; `source_start` is seconds into the source clip. The renderer center-crops to the requested 9:16 output and ignores source-clip audio.
+To place user-supplied moving footage on the narration timeline, create `PROJECT/media_clips.json` after inspecting the clips and selecting suitable ranges. Paths are relative to the project folder unless absolute. Timeline `start`/`end` are seconds on the narration timeline; `source_start` is seconds into the source clip. The renderer crops to the requested 9:16 output using optional normalized `focus_x`/`focus_y` focal coordinates (0.0–1.0; default 0.5/0.5) and ignores source-clip audio. Choose the focal point from the inspected frames; if the subject moves too far during a clip, split it into shorter segments with different focal points. This is static per-segment reframing, not continuous subject tracking.
 
 ```json
 {
   "clips": [
-    { "file": "media/bee_closeup.mp4", "start": 1.2, "end": 4.8, "source_start": 2.0 }
+    { "file": "media/bee_closeup.mp4", "start": 1.2, "end": 4.8, "source_start": 2.0, "focus_x": 0.62, "focus_y": 0.48 }
   ]
 }
 ```
 
-Run the normal `cinematic_render.py` command after creating the manifest. Keep each clip's timeline range within the measured narration duration. The original source file is never modified. This first implementation uses center crop; subject-aware tracking and automatic scene ranking remain separate capabilities and must not be implied.
+Run the normal `cinematic_render.py` command after creating the manifest. Keep each clip's timeline range within the measured narration duration. The original source file is never modified. This implementation supports an AI-selected static focal point per segment; continuous subject tracking is not implemented. Automatic semantic scene ranking is performed by the active multimodal assistant after contact-sheet inspection, not by the Python renderer.
 
 ### Provider independence and honest status
 - Accept ordinary user-provided MP4/MOV/WebM and common image formats when the installed FFmpeg/Pillow build supports them. Probe actual support at runtime; do not promise every codec/container.
