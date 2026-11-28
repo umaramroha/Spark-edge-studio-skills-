@@ -90,24 +90,42 @@ If an approved SFX/music mix was created, replace `audio/narration.wav` with `au
 
 ## 6. Optional branding
 
-Branding is a separate optional pass. If the approved assets are not staged locally, skip it and finish the base render. Never assume a live Dropbox mount. Keep the original logo files immutable.
+Branding is a separate optional pass. The current approved motion assets are committed in `master-skill/assets/branding/`; copy only the selected file(s) into `PROJECT/branding/` when needed. Never assume a live Dropbox mount. Preserve all supplied masters unchanged.
 
-- Copy only the needed assets into `PROJECT/branding/` without changing their bytes. Verify staged files against the Dropbox content hashes:
+### Current approved motion assets
+
+- `Sparkedge logo 1 . 1 video.mp4` — square 1:1 logo animation.
+- `Spark edge GIF.gif` — square 1:1 animated logo.
+- `intro for shorts.mp4` — 9:16 Shorts intro bumper.
+- `outro for Shorts.mp4` — 9:16 Shorts outro bumper.
+
+The aspect ratios and roles are based on the user's descriptions. Probe actual dimensions, duration, frame rate, codecs and audio streams during final runtime verification before rendering. Do not stretch square assets to 9:16.
+
+### Static PNG assets
+
+The six original PNG files listed in `brand_assets_manifest.example.json` were inspected inside the supplied ZIP, but are not yet committed in this repository. If those originals are staged into `PROJECT/branding/`, verify their byte identity with:
 
 ```bash
 python3 scripts/verify_brand_assets.py --root PROJECT/branding --manifest brand_assets_manifest.example.json
 ```
 
-- Start with `brand_config.example.json`; copy to the project only after the user-approved assets and animation roles have been verified.
+This manifest covers only the six static PNG originals. It does not describe or verify the four approved motion assets.
+
+### Integration rules and current renderer boundary
+
+- Start with `brand_config.example.json`; keep branding disabled unless the project explicitly selects an approved asset.
+- `brand_overlay.py` supports watermark images and time-windowed animation overlays. It does **not** assemble a true opening or closing bumper.
+- Therefore, do not pass the 9:16 intro/outro MP4s to the overlay script as a substitute for timeline concatenation. Their bumper integration must be implemented and tested as a separate timeline step in the final verification phase.
+- The square GIF/MP4 may be used as a time-windowed overlay only when explicitly selected and after its actual media properties are probed.
 - Watermark/animation overlays must be explicitly configured; animation entries require `approved: true`.
-- Keep the preview-named electric reveal GIF disabled unless explicitly approved.
-- Run the overlay only after the base render:
+- Never use `SPARKEDGE_ELECTRIC_LOGO_REVEAL_PREVIEW-1.gif`; the user explicitly rejected it. The earlier `Gemini_Generated_Gif_npeunnpeunnpeunn.gif` and `video_20261128_000538.mp4` are superseded.
+- Run the supported overlay only after the base render:
 
 ```bash
 python3 scripts/brand_overlay.py --project PROJECT --input out/final.mp4 --out out/final_video.mp4
 ```
 
-If branding is disabled, the deliverable remains `out/final.mp4`. If enabled, use `out/final_video.mp4` as the final candidate.
+If branding is disabled, the deliverable remains `out/final.mp4`. If a supported overlay is enabled, use `out/final_video.mp4` as the final candidate. True intro/outro bumper assembly remains pending until separately implemented and verified.
 
 ## 7. QA and delivery gate
 
