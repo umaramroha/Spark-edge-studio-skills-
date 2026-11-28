@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -37,6 +38,16 @@ def resolve(project: Path, value: str) -> Path:
     return path if path.is_absolute() else project / path
 
 
+def finite_config_number(value: Any, field: str) -> float:
+    try:
+        number = float(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{field} must be a finite number") from exc
+    if not math.isfinite(number):
+        raise ValueError(f"{field} must be a finite number")
+    return number
+
+
 def position_expr(position: str, margin: int) -> tuple[str, str]:
     positions = {
         "top-left": (str(margin), str(margin)),
@@ -61,7 +72,11 @@ def apply_branding(project: Path, input_video: Path, output_video: Path, config_
         return {"status": "skipped", "reason": "brand_config.json not found", "output": str(input_video)}
 
     config = json.loads(config_path.read_text(encoding="utf-8"))
+    if not isinstance(config, dict):
+        raise ValueError("brand_config.json must contain a JSON object")
     watermark = config.get("watermark")
+    if watermark is not None and not isinstance(watermark, dict):
+        raise ValueError("brand_config.json watermark must be an object or null")
     animations = config.get("animations")
     if animations is None:
         legacy_animation = config.get("animation")
@@ -103,11 +118,11 @@ def apply_branding(project: Path, input_video: Path, output_video: Path, config_
         source = resolve(project, str(animation["file"]))
         if not source.is_file():
             raise FileNotFoundError(f"Brand animation asset not found: {source}")
-        start = float(animation.get("start", 0.0))
-        end = float(animation.get("end", min(2.0, base["duration"])))
+        start = finite_config_number(animation.get("start", 0.0), f"animation[{animation_index}].start")
+        end = finite_config_number(animation.get("end", min(2.0, base["duration"])), f"animation[{animation_index}].end")
         height = int(animation.get("height", min(480, base["height"] // 3)))
         margin = int(animation.get("margin", 0))
-        if start < 0 or end <= start or end > base["duration"] + 0.05:
+        if start < 0 or end <= start or end > base["duration"]:
             raise ValueError(f"Brand animation {animation_index} start/end must fit within the base video")
         if height < 16 or height > base["height"] or margin < 0 or margin >= base["width"] // 2:
             raise ValueError(f"Invalid brand animation {animation_index} height/margin")
