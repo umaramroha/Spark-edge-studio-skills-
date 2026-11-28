@@ -9,7 +9,7 @@ Create polished vertical videos for SparkEdge Studio. Default output: 1080×1920
 
 ## 1. Non-negotiable operating rules
 
-1. **Plan before build.** Analyze the topic, script and audio; recommend 2–3 suitable visual approaches with reasons and a compact scene plan. Wait for explicit approval before rendering. A re-render or narrowly scoped fix does not need a new approval if it was already authorized.
+1. **Plan internally; do not create needless approval stops.** Analyze the topic, script and audio and make the scene/style decisions internally. If the user has supplied a clear voiceover plus visual direction (or has asked you to make the creative decisions), proceed to generate the final video without showing previews or asking for routine approval. Ask one concise question only when a genuinely essential input is missing, the brief contains a material conflict, or a consequential choice cannot safely be inferred. A re-render or narrowly scoped fix does not need a new approval if it was already authorized.
 2. **Audio is the duration master.** Measure the supplied audio with `ffprobe`. The final video must cover the full narration. Do not trim, speed up or time-stretch the voice to force a fit. Add visual holds or adjust scene timing instead.
 3. **No fabricated precision.** Distinguish real pause boundaries, user-supplied timestamps, ASR/forced-alignment timestamps and estimated word timings. Never describe character-weight estimates as exact word alignment.
 4. **Visual sourcing is offline.** Do not use `fetch_commons.py`, web scrapers, `curl`, `wget`, package downloads or any other internet-dependent asset script in the Gemini sandbox. Visual assets must come from Gemini's available image/video generation tools or files supplied by the user. If neither is available, use original code-drawn graphics and clearly say so.
@@ -66,19 +66,9 @@ Use these storytelling rules when the subject benefits from a documentary / cine
 
 The existing SparkEdge styles remain the source of truth. Select from the actual supplied style folders and examples, including Notebook, Inside Out, Stick Story, Paper Atlas, Deep Dive, Night File, Tall Tale, and SparkEdge Classic where present. A style guide or style-sheet image alone does not prove that its renderer is runnable. Before choosing a style-specific engine, inspect its example and verify its dependencies. If a 3D style cannot run in the current Gemini environment, offer its visual direction through an available 2D/code-drawn workflow rather than claiming the 3D engine ran.
 
-## 4. Scene plan and approval gate
+## 4. Scene direction and execution
 
-Prepare a compact plan with:
-- working title and hook;
-- selected style plus 1–2 alternatives;
-- scene-by-scene table: narration line, visual, camera/motion, on-screen text and cue word;
-- assets to generate or use from uploads;
-- audio/SFX direction;
-- factual or licensing caveats.
-
-Keep the first 1–2 seconds visually active. Respect the Shorts/Reels safe area: keep essential text and faces away from the bottom UI region and right-side controls. Use concise caption chunks; do not crowd the frame.
-
-Ask a clear approval question and stop. Do not render before approval.
+Create the scene-by-scene plan internally: narration line, visual hero, camera/motion, on-screen text, timing confidence, assets and audio/SFX cues. Do not make the user read a long plan or inspect previews unless they explicitly ask. When the brief is complete, move directly from internal planning to rendering the final MP4. Keep the first 1–2 seconds visually active. Respect the Shorts/Reels safe area: keep essential text and faces away from the bottom UI region and right-side controls. Use concise caption chunks; do not crowd the frame. If the brief is incomplete in a way that blocks production, ask only the single most important question and wait.
 
 ## 5. Audio timing, SFX and mix
 
