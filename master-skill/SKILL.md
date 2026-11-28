@@ -212,6 +212,12 @@ Brand assets are separate from the video engine and are optional/configurable pe
 
 Default to no intro if it weakens the first 1–2 seconds. Keep the main narration and visuals full-length; brand elements must never shorten the voiceover. If an animation asset is unavailable or fails, use the exact static master logo from the new branding package. Never use a preview GIF as the final intro unless it has been explicitly approved as the production asset.
 
+### Branding asset staging
+
+The Dropbox branding package is separate from the original Skill. At render time, first check whether the assets are already available in the project workspace under `PROJECT/branding/` or the supplied Dropbox-mounted path. Do not assume Gemini has a live Dropbox connector. If the files are not present, finish the base video without invented branding and report exactly which files are missing; do not stop the whole video job or ask the user to edit the footage manually.
+
+Expected static files include `SPARKEDGE_MASTER_ORIGINAL.png`, `SPARKEDGE_MASTER_TRIMMED.png`, `SPARKEDGE_WORDMARK.png`, `SPARKEDGE_LIGHTNING_ICON.png`, `SPARKEDGE_WATERMARK_420.png` and `SPARKEDGE_ICON_WATERMARK_256.png`. The two non-preview animation/video files still need visual inspection before assigning intro/outro roles. `SPARKEDGE_ELECTRIC_LOGO_REVEAL_PREVIEW-1.gif` is preview-only and must remain disabled unless explicitly approved as final.
+
 ### Optional branding overlays
 
 After the base render, use `brand_overlay.py` with a project-local `brand_config.json` to add the supplied PNG watermark and, when visually verified and approved, a short GIF/MP4 logo animation over the opening hook or ending. This is an overlay, not a separate inserted segment: it must preserve the original narration audio and total video duration.
