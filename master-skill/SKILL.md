@@ -186,7 +186,7 @@ Brand assets are separate from the video engine and are optional/configurable pe
 
 Default to no intro if it weakens the first 1–2 seconds. Keep the main narration and visuals full-length; brand elements must never shorten the voiceover. If an animation asset is unavailable or fails, use the exact original static logo. Never use a preview GIF as the final intro unless it has been explicitly approved as the production asset.
 
-## 8. QA and delivery
+## 9. QA and delivery
 
 Before delivery:
 - render internal contact sheets and inspect key frames;
@@ -206,7 +206,7 @@ Deliver when available:
 
 Also provide a concise YouTube package: title, description, 5–8 relevant hashtags and a pinned-comment idea. Do not claim a file or test exists unless it was actually created and checked.
 
-## 9. Project hygiene and phase discipline
+## 10. Project hygiene and phase discipline
 
 - Keep original Skill files intact; work in a staging copy and preserve a rollback backup.
 - Do not upload `.otf`, `.ttf` or `.mjs` files into the Gemini Skill package.
