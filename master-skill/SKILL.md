@@ -212,6 +212,40 @@ Brand assets are separate from the video engine and are optional/configurable pe
 
 Default to no intro if it weakens the first 1–2 seconds. Keep the main narration and visuals full-length; brand elements must never shorten the voiceover. If an animation asset is unavailable or fails, use the exact static master logo from the new branding package. Never use a preview GIF as the final intro unless it has been explicitly approved as the production asset.
 
+### Optional branding overlays
+
+After the base render, use `brand_overlay.py` with a project-local `brand_config.json` to add the supplied PNG watermark and, when visually verified and approved, a short GIF/MP4 logo animation over the opening hook or ending. This is an overlay, not a separate inserted segment: it must preserve the original narration audio and total video duration.
+
+Example configuration:
+
+```json
+{
+  "watermark": {
+    "file": "branding/SPARKEDGE_WATERMARK_420.png",
+    "height": 96,
+    "opacity": 0.78,
+    "position": "bottom-right",
+    "margin": 48
+  },
+  "animation": {
+    "file": "branding/approved_logo_animation.gif",
+    "start": 0.0,
+    "end": 1.8,
+    "height": 480,
+    "position": "center",
+    "approved": true
+  }
+}
+```
+
+Run:
+
+```bash
+python scripts/brand_overlay.py --project PROJECT --input out/final.mp4 --out out/final_branded.mp4
+```
+
+Supported positions: `top-left`, `top-right`, `bottom-left`, `bottom-right`, `center`. Keep the preview-named electric reveal GIF disabled unless explicitly approved. Do not guess the role of the other supplied GIF/MP4: inspect the actual asset first. If a brand file is unavailable, omit that overlay; never fabricate or redraw the logo.
+
 ## 9. QA and delivery
 
 Before delivery:
