@@ -177,7 +177,7 @@ class DualFontRenderer:
     """
 
     def __init__(self, fonts: Optional[FontPair] = None):
-        self.latin = LatinFontRenderer()
+        self.latin = LatinFontRenderer(fonts=fonts)
         self.dev_regular = fc_match_font("Noto Sans Devanagari:style=Regular") or fc_match_font("Noto Sans Devanagari")
         self.dev_bold = fc_match_font("Noto Sans Devanagari:style=Bold") or self.dev_regular
         self.raqm_available = bool(features.check_feature("raqm"))
