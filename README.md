@@ -23,3 +23,14 @@ One consolidated Master Skill that retains the original workflow and integrates 
 ## Working rule
 
 Inventory the supplied source packages, compare their actual instructions/scripts, then merge selectively. Keep source copies separate from the final Master Skill. Do not publish previews; deliver the final result and a concise verification report.
+
+
+## Current implementation status
+
+- Original Skill preserved at `original/SKILL.md`.
+- Consolidated Skill draft at `master-skill/SKILL.md`; direct-to-final workflow wording has been aligned so routine previews/approval stops are not required when the brief is complete.
+- 15 supporting Python scripts are present under `master-skill/scripts/`.
+- Script usage notes are in `master-skill/scripts/README.md`.
+- Branding asset destinations and identity rules are documented in `master-skill/assets/README.md`.
+
+**Not yet complete:** binary logo/watermark/GIF/MP4 files have not been committed; supplied ZIP archives have not all been extracted and compared; final runtime testing in Gemini has not been performed. Do not treat this repository as a finished production package yet.
