@@ -124,6 +124,27 @@ def run_all(work_dir: Path) -> dict:
     assert hindi_timing.word_weight("क्षेत्र।") > hindi_timing.word_weight("क्षेत्र")
     assert hindi_timing.word_weight("हेलो,") > hindi_timing.word_weight("हेलो")
     results.append({"id": "REG-06", "name": "Production Hindi timing preserves Devanagari tokens and danda punctuation", "status": "PASS"})
+    hindi_project = work_dir / "production_hindi_timing"
+    (hindi_project / "audio").mkdir(parents=True, exist_ok=True)
+    (hindi_project / "script.json").write_text(json.dumps({
+        "lines": [{"text": "नींद में शरीर हिल नहीं पाता।"}, {"text": "क्या यह डरावना अनुभव है?"}]
+    }, ensure_ascii=False), encoding="utf-8")
+    make_synthetic_narration(hindi_project / "audio/narration.wav", duration=2.5)
+    subprocess.run([
+        sys.executable, str(SCRIPTS_DIR / "hindi_timing.py"),
+        str(hindi_project), "--audio", str(hindi_project / "audio/narration.wav"),
+    ], check=True)
+    timed_words = json.loads((hindi_project / "data/words.json").read_text(encoding="utf-8"))
+    timed_text = [word["w"] for word in timed_words]
+    assert "नींद" in timed_text and "पाता।" in timed_text and "अनुभव" in timed_text
+    timed_lines = json.loads((hindi_project / "data/lines.json").read_text(encoding="utf-8"))
+    assert abs(float(timed_lines["duration"]) - 2.5) < 0.05
+    hindi_render_result = cinematic_render.render_project(
+        hindi_project, hindi_project / "audio/narration.wav", hindi_project / "out/hindi.mp4",
+        width=360, height=640, fps=15, srt_out=hindi_project / "out/hindi.srt",
+    )
+    assert hindi_render_result["status"] == "ok" and hindi_render_result["video_codec"] == "h264"
+    results.append({"id": "REG-06B", "name": "Production Devanagari timing CLI + complete Hindi MP4 render", "status": "PASS", "detail": hindi_render_result})
 
     # 5. Narration duration remains the hard upper bound for SFX metadata and tails.
     assert audio_engine.narration_master_duration(6.0, 12.0) == 6.0
