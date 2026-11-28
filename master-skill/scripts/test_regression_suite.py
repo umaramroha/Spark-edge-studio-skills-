@@ -257,7 +257,7 @@ def run_all(work_dir: Path) -> dict:
         "--project", str(rp), "--input", "media", "--sample-count", "3",
     ], check=True)
     inventory = json.loads((rp / "media_intake/media_inventory.json").read_text(encoding="utf-8"))
-    assert inventory["file_count"] == 3 and inventory["usable_count"] == 3
+    assert inventory["file_count"] == 3 and inventory["usable_count"] == 3, json.dumps(inventory, indent=2)
     video_records = [record for record in inventory["files"] if record["kind"] == "video"]
     image_records = [record for record in inventory["files"] if record["kind"] == "image"]
     assert len(video_records) == 2 and all(len(record["sample_frames"]) == 3 for record in video_records)
