@@ -78,6 +78,22 @@ Apply these enhancements when they suit the topic; they must not add unsupported
 - **Reusable delivery package:** when tools permit, deliver MP4, SRT, thumbnail, project report, asset/credit ledger and a concise YouTube title/description/hashtag/pinned-comment package. Skip any item that cannot actually be generated or verified; do not fabricate it.
 - **Safe fallback ladder:** prefer the already-working SparkEdge engine; next use a verified local Pillow/NumPy/FFmpeg renderer; next use Gemini-generated stills/clips with an available supported renderer; if a requested style cannot run, reproduce its visual language with a compatible style. Never silently switch to an unverified engine.
 
+
+## 3F. Faceless Shorts features (selective, not a second engine)
+
+Use these production features from the supplied faceless-shorts material only where they fit the existing SparkEdge renderer:
+
+- **One narration line = one visual beat/shot** as the starting rule. Split long sentences at natural spoken pauses; aim for roughly 1.5–3.5 seconds per shot, but never force a cut that damages natural speech.
+- **Conversational story arc:** hook/question → escalation → useful explanation or myth correction → surprising turn/payoff → natural loop or CTA. Keep the spoken script fluent and friendly, not a list of disconnected caption fragments.
+- **Caption chunks:** use short 1–3 word chunks, with one highlighted keyword when the selected style supports it. Chunk boundaries must begin on words actually present in the narration. Keep captions readable and away from Reels UI.
+- **Visual beat design:** give each shot one dominant subject/action; use a restrained push-in, punch-in, or camera drift where supported. Use one visual mode per shot (for example, normal view OR full-body x-ray), not a confusing mixture.
+- **Character and prop continuity:** track the character's appearance, clothes, body proportions, prop positions and visual state across shots. Objects should not jump, float, clip through hands, or pass through captions.
+- **Topic-specific style routing:** body/science → Inside Out visual language; survival/how-to → Stick Story; history/geography → Paper Atlas; mystery/creepy → Night File visual language; funny true stories → Tall Tale visual language; notebook/evidence-led topics → Notebook. These are style directions, not proof that each original renderer is available.
+- **3D Deep Dive, Night File and Tall Tale engines remain optional references.** Their browser/Three.js/GPU capture stack must pass a real dependency and short-render test before use. If not, reproduce the look with an already verified 2D/Pillow/NumPy/FFmpeg route.
+- **AI-generated clip overlay is an optional future mode, not an assumed capability.** Only use it when Gemini can actually generate/import the clips and the current renderer can place, crop and time them. Do not claim this mode is implemented until a full short test succeeds.
+
+Do not copy the faceless package's English-only Whisper/Kokoro setup or its YouTube upload automation into the Hindi/Hinglish workflow. Real ASR, Kokoro Hindi voices, free-service quotas and upload automation were explicitly listed as unverified or intentionally excluded in the supplied notes.
+
 ## 3D. Notebook / Binder-Page style recipe
 
 When Notebook/Binder-Page is selected, preserve its recognizable visual grammar without assuming its original Python files or fonts are portable:
@@ -98,7 +114,7 @@ The supplied Gemini and Cinematic packages contain useful style references and a
 - The Cinematic Film engine's default composition is landscape-oriented; do not use it for vertical delivery without a purpose-built 9:16 composition and a successful render test.
 - The Cinematic word-position helper and the current Hindi timing estimator use proportional character timing. Treat these as estimates, not true forced alignment. Prefer verified timestamps if already available; do not assume WhisperX or another ASR model is installed.
 - Do not use the Cinematic Film Wikimedia downloader in the restricted sandbox. Use user-provided assets or Gemini-generated visuals, with a project asset/rights ledger.
-- Keep the Cinematic Film MIT attribution/license notice if any of its source code is ever substantially reused. The current integration borrows directing ideas and does not copy its Skia engine.
+- Keep the Cinematic Film MIT attribution/license notice if any of its source code is ever substantially reused. The current integration borrows directing ideas and does not copy its Skia engine. Cinematic Film is a distinct landscape documentary engine, not the default vertical Shorts renderer.
 
 ## 4. Scene direction and execution
 
@@ -110,11 +126,14 @@ Create the scene-by-scene plan internally: narration line, visual hero, camera/m
 2. Detect pauses with the existing offline `audio_pauses.py` / FFmpeg RMS approach when available. Use real pause boundaries for scene/cut timing.
 3. Prefer trusted word timestamps supplied by the user or produced by a verified transcription/alignment tool. Otherwise use `hindi_timing.py` only as an estimate and label confidence honestly. Its normalization is mainly Roman Hinglish-oriented; do not assume it accurately tokenizes Devanagari.
 4. Generate scene cue timings from approved narration and available timing data. Avoid firing an effect on a word unless its timestamp is sufficiently reliable.
-5. Build restrained scene-level SFX cues from the approved scene plan with `python3 scripts/audio_cue_director.py --scene-plan PROJECT_DIR/scene_plan.json --out PROJECT_DIR/audio/sfx_cues.json`. Scene objects use `start`, `end`, optional `transition`, `emotion`, and optional explicit `beat` (`build`, `reveal`, `key_fact`, `turning_point`, `warning`). The director maps style/mood to supported cues, avoids dense cue clusters, and never invents word timestamps.
-6. Generate a procedural background bed when no approved user-owned/licensed track is supplied: `python3 scripts/music_bed.py --duration SECONDS --mood documentary --bpm 84 --out PROJECT_DIR/audio/music.wav`. Use the measured narration duration for `SECONDS` and the Scene Director's `bed_mood` recommendation (`calm`, `tension`, `documentary`, or `inspiring`) as the starting mood. This creates original sample-free music offline; it is an underscore, not a polished commercial soundtrack.
-7. Render procedural SFX and mix with `scripts/audio_engine.py`. It reads `audio/narration.wav`, optional `audio/sfx_cues.json`, and optional `audio/music.wav`; it writes `audio/sfx.wav` and `audio/mix.wav`. Supported cue types: `whoosh`, `impact`, `heartbeat`, `tick`, `riser`, `pulse`, `shimmer`, `pop`. Run `python3 scripts/audio_engine.py --project PROJECT_DIR`; optional external music may be supplied with `--music PATH`. Narration is never shortened. Cue director + mixer + procedural music passed local synthetic 8-second integration tests; Gemini runtime and perceptual listening QA are still required. Keep legacy `tools/mix.py` and notebook `audio4.py` as reference/style-specific engines until their paths and inputs are separately verified.
-6. Mix voice, music and SFX. Duck music under speech, keep SFX restrained, avoid masking consonants, prevent clipping, and export a final audio master. Do not add copyrighted music or unlicensed samples.
-7. Confirm final audio/video durations match. Do not shorten narration to fit a render.
+5. Build scene-level SFX cues only when the user requests sound design or the brief clearly calls for specific effects. Use `audio_cue_director.py` when compatible; it must avoid dense cue clusters and never invent word timestamps.
+6. **Music is OFF by default.** Follow the supplied Gemini Skill rule: use `"music":"none"` unless the user explicitly asks for music or approves it in the brief. Never add music merely because a scene feels empty.
+7. When music is requested, generate an original procedural bed with `scripts/music_bed.py` or use a user-provided/licensed track. Use the measured narration duration. The procedural bed is original sample-free music, not a polished commercial soundtrack.
+8. Render/mix only the requested audio layers with `python3 scripts/audio_engine.py --project PROJECT_DIR`. It reads `audio/narration.wav`, optional `audio/sfx_cues.json`, and optional `audio/music.wav`; it writes `audio/sfx.wav` and `audio/mix.wav`. Supported cue types include `whoosh`, `impact`, `heartbeat`, `tick`, `riser`, `pulse`, `shimmer`, and `pop`. Narration is never shortened.
+9. Duck any approved music under speech, keep SFX restrained, avoid masking consonants, prevent clipping, and export the final audio master. Do not add copyrighted music or unlicensed samples.
+10. Confirm final audio/video durations match. Do not shorten narration to fit a render.
+
+The cue director, mixer and procedural music passed local synthetic 8-second integration tests; Gemini runtime and perceptual listening QA remain unverified. Keep legacy `tools/mix.py` and notebook `audio4.py` as reference/style-specific engines until their paths and inputs are separately verified.
 
 ## 6. Visual assets and rendering
 
