@@ -144,7 +144,7 @@ def build_clip_filter(clips: List[Dict[str, Any]], width: int, height: int, fps:
         end = start + duration
         graph.append(
             f"[{input_index}:v:0]trim=start={clip['source_start']:.6f}:duration={duration:.6f},"
-            f"setpts=PTS-STARTPTS+{start:.6f}/TB,fps={fps},"
+            f"setpts=PTS-STARTPTS,fps={fps},"
             f"scale={width}:{height}:force_original_aspect_ratio=increase,"
             f"crop={width}:{height},setsar=1,format=rgba[clip{i}]"
         )
