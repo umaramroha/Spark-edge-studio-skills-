@@ -51,7 +51,7 @@ This creates `media_intake/media_inventory.json`, extracted video sample frames 
 
 ## Optional brand overlays
 
-Use `brand_config.json` to select the Dropbox-supplied watermark PNG and, only after visual inspection/approval, an animation GIF/MP4. Then run:
+See [`../BRANDING_MODULE.md`](../BRANDING_MODULE.md) for the separate branding workflow and asset approval rules. Start from [`../brand_config.example.json`](../brand_config.example.json), which is safely disabled by default. Use `brand_config.json` to select the Dropbox-supplied watermark PNG and, only after visual inspection/approval, an animation GIF/MP4. Then run:
 
 ```bash
 python scripts/brand_overlay.py --project PROJECT --input out/final.mp4 --out out/final_branded.mp4
