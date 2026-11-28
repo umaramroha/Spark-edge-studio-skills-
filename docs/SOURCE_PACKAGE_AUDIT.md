@@ -63,6 +63,7 @@ Do not copy the imported engines wholesale or mark them as runnable. The next sa
 
 - The production Hindi timing script now handles Devanagari and mixed Hindi/English; word timings remain estimates, not forced alignment.
 - The main caption renderer now uses RAQM shaping for Devanagari and a separate Latin font run.
-- Regression coverage now exercises the main caption renderer, narration-duration clamping and invalid/out-of-range clip manifests.
+- Regression coverage now exercises the main caption renderer with glyph coverage/visible-pixel checks, Hindi punctuation and manual-cut validation, narration-duration clamping, invalid SFX cues and invalid/out-of-range clip manifests.
 - `master-skill/THIRD_PARTY_NOTICES.md` carries the upstream MIT notice for adapted caption code.
+- SFX cue inputs now reject non-finite or unsafe duration/gain/pan values; manual Hindi cut anchors are validated and automatic pause selection cannot cross a later locked cut.
 - Source counts above were reconciled against `source-packages/IMPORT_STATUS.md`; 68 files remain intentionally unstaged (45 vendor files, 18 binary assets, and 5 Cinematic Skill files).
