@@ -37,7 +37,7 @@ jobs:
           python -m pip install numpy pillow scipy fonttools
       - name: Compile Python scripts
         run: |
-          python -m compileall -q master-skill/scripts
+          python -m compileall -q master-skill
       - name: Run regression suite
         run: |
           python master-skill/scripts/test_regression_suite.py "$RUNNER_TEMP/sparkedge-regression"
