@@ -10,12 +10,13 @@ Last verified: 2026-11-28
 
 ## GitHub source staging
 
-- `source-packages/faceless-shorts/`: 30 files imported and verified.
-  - Main Skill and README.
-  - All six STYLE.md guides.
+- `source-packages/faceless-shorts/`: 39 text/source files imported and verified.
+  - Main Skill and README; all six STYLE.md guides.
   - Shared setup/voice/word scripts.
-  - Deep Dive example renderer source, timing/caption modules and capture/mix tools.
-- `source-packages/cinematic-skill/`: 45 files imported and verified.
+  - Deep Dive example renderer, timing/caption modules and capture/mix tools.
+  - Stick Story example renderer modules, timing/captions, sheet and shot layout.
+  - Tall Tale shot layout.
+- `source-packages/cinematic-skill/`: 45 text/source files imported and verified.
   - Main Skill, README, prompt, changelog, requirements and install script.
   - Six reference documents.
   - Cinematic rendering, narration, captions, audio, asset and map scripts.
@@ -25,13 +26,20 @@ Last verified: 2026-11-28
 
 ## Not yet imported
 
-The GitHub staging folders are **not yet byte-for-byte copies of the extracted Dropbox folders**. The remaining items include binary assets (style-sheet images, fonts, example images), the bundled Three.js/vendor files, and additional per-style example source/data files. These remain in Dropbox; do not delete the Dropbox originals or the root ZIP backup.
+The GitHub staging folders are **not byte-for-byte copies** of the extracted Dropbox folders. Remaining items include binary assets (style-sheet images, fonts, example images), bundled Three.js/vendor files, and additional per-style example source/data files. These remain in Dropbox; do not delete the Dropbox originals or the root ZIP backup.
 
-The Cinematic Film source includes a separate Skia-based landscape film engine and optional network/archive asset tooling. It is preserved as source/reference material, not activated as the SparkEdge vertical renderer. Do not install its dependencies or run network downloaders in the restricted Gemini workflow without a separate compatibility review and approval.
+## Compatibility and safety
+
+- Faceless setup expects Node.js 22+, Chrome, FFmpeg, Python 3.10+ and downloads about 0.9 GB of voice/transcription models. Its default Whisper `small.en` path is not a verified Hindi alignment solution.
+- The 3D styles use Three.js and headless Chrome capture; separate dependency and render tests are required.
+- The self-test deletes its own `$HOME/faceless-shorts/_selftest` directory. Never point it at user project data.
+- Cinematic Film uses a Skia-based engine with landscape-oriented examples. It is reference/source material, not an activated SparkEdge 9:16 renderer.
+- Do not run install scripts, network downloaders, or package installers in the restricted Gemini workflow without a separate compatibility review and approval.
+- Preserve the SparkEdge Master Skill's existing renderer, Hindi/Hinglish workflow, audio-duration rule, music-off default, and no-preview delivery workflow.
 
 ## Next
 
-1. Finish importing the remaining text source and binary assets where a safe binary transfer path is available.
-2. Audit the scripts and examples for dependencies, execution assumptions, rights/licensing, aspect ratio and audio timing.
-3. Integrate only compatible features into `master-skill/SKILL.md`, preserving the existing SparkEdge engine and Hindi/Hinglish workflow.
-4. Run a controlled test before marking any imported renderer as available.
+1. Import remaining source/binary assets only through a verified safe transfer path.
+2. Audit remaining per-style engines for dependencies, execution assumptions, aspect ratio, rights/licensing and audio timing.
+3. Integrate only compatible directing and production features into `master-skill/SKILL.md`; do not replace its working foundation.
+4. Run controlled tests before marking any imported renderer as available.
