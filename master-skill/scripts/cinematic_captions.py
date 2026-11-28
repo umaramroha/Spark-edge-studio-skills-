@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 from PIL import Image, ImageDraw
 
-from hindi_font_renderer import LatinFontRenderer
+from hindi_font_renderer import DualFontRenderer
 
 HILITE = (246, 206, 46)
 CREAM = (250, 247, 240)
@@ -175,7 +175,7 @@ class CinematicCaptions:
         width: int,
         height: int,
         chunks: List[Dict[str, Any]],
-        renderer: Optional[LatinFontRenderer] = None,
+        renderer: Optional[DualFontRenderer] = None,
     ):
         if style not in MAX_WORDS:
             raise ValueError(f"Unsupported caption style: {style}")
@@ -185,7 +185,7 @@ class CinematicCaptions:
         self.portrait = self.H > self.W
         self.k = min(self.W, self.H) / 1080.0
         self.chunks = chunks
-        self.r = renderer or LatinFontRenderer()
+        self.r = renderer or DualFontRenderer()
         self.y_anchor = int(self.H * (0.76 if self.portrait else 0.87))
 
     def active(self, t: float) -> Optional[Dict[str, Any]]:
