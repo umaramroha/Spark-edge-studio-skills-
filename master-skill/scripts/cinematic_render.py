@@ -290,6 +290,15 @@ def render_project(
     # Do NOT pass -t to ffmpeg: video has ceil(audio_dur * fps) frames so full audio is preserved.
     caption_temp = tempfile.TemporaryDirectory(prefix="sparkedge_caption_layers_") if video_clips else None
     caption_dir = Path(caption_temp.name) if caption_temp else None
+    if caption_dir is not None:
+        # Materialize the complete transparent caption sequence before FFmpeg opens it.
+        for cap_idx in range(n_frames):
+            layer = captions.render_layer(cap_idx / fps)
+            if layer is None:
+                layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+            elif layer.size != (width, height):
+                raise RuntimeError(f"Caption layer size mismatch: {layer.size}")
+            layer.save(caption_dir / f"cap_{cap_idx:06d}.png")
     cmd = [
         ffmpeg_bin, "-y", "-v", "error",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}", "-r", str(fps), "-i", "-",
@@ -351,18 +360,10 @@ def render_project(
                     for li, ln in enumerate(lines):
                         renderer.draw_text(draw, (width / 2, y_mid + li * int(tsize * 1.35)), ln, tsize, fill=(*ink, 240), bold=True, align="center")
 
-            cap_layer = captions.render_layer(t)
-            if video_clips:
-                # Keep captions above full-frame B-roll instead of baking them underneath it.
-                if caption_dir is None:
-                    raise RuntimeError("Caption overlay directory was not initialized")
-                if cap_layer is None:
-                    cap_layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-                elif cap_layer.size != (width, height):
-                    raise RuntimeError(f"Caption layer size mismatch: {cap_layer.size}")
-                cap_layer.save(caption_dir / f"cap_{f_idx:06d}.png")
-            elif cap_layer is not None:
-                base.alpha_composite(cap_layer)
+            if not video_clips:
+                cap_layer = captions.render_layer(t)
+                if cap_layer is not None:
+                    base.alpha_composite(cap_layer)
 
             try:
                 ff.stdin.write(base.convert("RGB").tobytes())
