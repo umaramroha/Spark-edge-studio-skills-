@@ -109,12 +109,23 @@ def run_all(work_dir: Path) -> dict:
     dev_draw = ImageDraw.Draw(dev_img)
     hindi_text = "क्षेत्र दृष्टि प्रज्ञा स्वास्थ्य श्रद्धा"
     mixed_text = "Sleep paralysis में शरीर हिल नहीं पाता।"
-    dual.draw_text(dev_draw, (40, 100), hindi_text, 46, fill=(255, 255, 255, 255), bold=True)
+    missing_hindi = hindi_font_renderer.check_font_coverage(dual.dev_regular, hindi_text)
+    assert not missing_hindi, f"Devanagari font lacks required glyphs: {missing_hindi!r}"
+    measured_hindi, _, _ = dual.measure_text(dev_draw, hindi_text, 46, bold=True)
+    assert measured_hindi > 0, "Hindi text measured as zero width"
+    drawn_hindi = dual.draw_text(dev_draw, (40, 100), hindi_text, 46, fill=(255, 255, 255, 255), bold=True)
+    assert drawn_hindi > 0, "Hindi draw call produced no width"
     dual.draw_text(dev_draw, (40, 190), mixed_text, 40, fill=(246, 206, 46, 255), bold=False)
     hindi_chunks = [{"words": [("नींद", 0.0), ("में", 0.35), ("Sleep", 0.7)], "t0": 0.0, "t1": 2.0}]
     caption_engine = cinematic_captions.CinematicCaptions("clean", 720, 1280, hindi_chunks, renderer=dual)
     hindi_layer = caption_engine.render_layer(0.8)
     assert hindi_layer is not None and hindi_layer.getbbox(), "Main caption pipeline produced no Hindi layer"
+    layer_pixels = np.asarray(hindi_layer)
+    bright_text_pixels = np.count_nonzero(
+        (layer_pixels[:, :, 0] > 220) & (layer_pixels[:, :, 1] > 220) &
+        (layer_pixels[:, :, 2] > 220) & (layer_pixels[:, :, 3] > 100)
+    )
+    assert bright_text_pixels > 10, f"Caption layer has no visible glyph pixels: {bright_text_pixels}"
     dev_img.alpha_composite(hindi_layer.resize(dev_img.size))
     hindi_png = work_dir / "regression_devanagari_mixed.png"
     dev_img.save(hindi_png)
