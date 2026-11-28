@@ -98,6 +98,12 @@ If an approved SFX/music mix was created, replace `audio/narration.wav` with `au
 
 Branding is a separate optional pass. If the approved assets are not staged locally, skip it and finish the base render. Never assume a live Dropbox mount. Keep the original logo files immutable.
 
+- Copy only the needed assets into `PROJECT/branding/` without changing their bytes. Verify staged files against the Dropbox content hashes:
+
+```bash
+python3 scripts/verify_brand_assets.py --root PROJECT/branding --manifest brand_assets_manifest.example.json
+```
+
 - Start with `brand_config.example.json`; copy to the project only after the user-approved assets and animation roles have been verified.
 - Watermark/animation overlays must be explicitly configured; animation entries require `approved: true`.
 - Keep the preview-named electric reveal GIF disabled unless explicitly approved.
