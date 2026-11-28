@@ -66,7 +66,7 @@ python3 scripts/hindi_timing.py PROJECT --audio audio/narration.wav --cuts "2.4,
 ## 4. Audio policy — narration remains master
 
 - **Default: narration only.** Do not generate music or SFX just to fill silence.
-- If no optional audio is requested, pass `--audio audio/narration.wav` to the renderer. This avoids accidentally picking up a stale `audio/mix.wav`.
+- If no optional audio is requested, the renderer prefers `audio/narration.wav` automatically. To use an approved SFX/music mix, explicitly pass `--audio audio/mix.wav`; a stale mix is never selected over the source narration.
 - If SFX are requested, create/approve `audio/sfx_cues.json` with finite cue times, positive durations, non-negative gains (maximum 4.0) and pan values from -1 to 1, then run:
 
 ```bash
@@ -74,8 +74,8 @@ python3 scripts/audio_engine.py --project PROJECT
 ```
 
   This creates `audio/mix.wav`; render using `--audio audio/mix.wav`.
-- If music is explicitly requested/approved, create an original procedural bed at the measured narration duration with `scripts/music_bed.py` or use a user-owned/licensed track. Then run `audio_engine.py` and render the resulting mix.
-- `audio_pipeline.py` is an optional orchestration helper that generates a procedural music bed as part of its run. **Do not use it for a music-off job.** It is only appropriate when the user has approved music.
+- If music is explicitly requested/approved, create an original procedural bed at the measured narration duration with `scripts/music_bed.py` or use a user-owned/licensed track. Then run `python3 scripts/audio_engine.py --project PROJECT --music audio/music.wav` and render the resulting mix.
+- `audio_pipeline.py` is an optional orchestration helper. Music is OFF by default; add `--music` only after explicit approval. It can also orchestrate SFX-only jobs without generating a music bed.
 - Never trim, speed up or time-stretch narration to fit footage, SFX, music or a brand overlay.
 
 ## 5. Render with the existing SparkEdge renderer
