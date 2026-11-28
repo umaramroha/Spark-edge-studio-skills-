@@ -23,6 +23,26 @@ COLS = 3
 
 
 def probe_video(path: Path) -> dict[str, Any]:
+    # GIF duration is not consistently exposed by ffprobe; inspect frame timing with Pillow.
+    if path.suffix.lower() == ".gif":
+        with Image.open(path) as gif:
+            width, height = gif.size
+            frame_count = int(getattr(gif, "n_frames", 1))
+            total_ms = 0
+            for frame_index in range(frame_count):
+                gif.seek(frame_index)
+                total_ms += int(gif.info.get("duration", 100) or 100)
+        duration = total_ms / 1000.0
+        if duration <= 0:
+            raise ValueError("Could not determine a positive GIF duration")
+        return {
+            "duration_seconds": round(duration, 4),
+            "width": int(width),
+            "height": int(height),
+            "codec": "gif",
+            "frame_rate": round(frame_count / duration, 4),
+            "frame_count": frame_count,
+        }
     raw = subprocess.check_output([
         "ffprobe", "-v", "error", "-show_entries",
         "format=duration:stream=codec_type,codec_name,width,height,duration,avg_frame_rate",
