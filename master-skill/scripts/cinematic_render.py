@@ -114,8 +114,12 @@ def load_video_clips(project: Path, audio_duration: float) -> List[Dict[str, Any
         start = float(item.get("start", 0.0))
         end = float(item.get("end", 0.0))
         source_start = float(item.get("source_start", 0.0))
+        focus_x = float(item.get("focus_x", 0.5))
+        focus_y = float(item.get("focus_y", 0.5))
         if start < 0 or end <= start or end > audio_duration + 0.05 or source_start < 0:
             raise ValueError(f"Invalid timeline/source range for clip {i}: {item}")
+        if not (0.0 <= focus_x <= 1.0 and 0.0 <= focus_y <= 1.0):
+            raise ValueError(f"Clip {i} focus_x/focus_y must be between 0 and 1")
         meta = json.loads(subprocess.check_output([
             "ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,duration,width,height",
             "-of", "json", str(src)
@@ -128,6 +132,7 @@ def load_video_clips(project: Path, audio_duration: float) -> List[Dict[str, Any
         if source_duration and source_start >= source_duration:
             raise ValueError(f"source_start exceeds clip duration: {src}")
         clips.append({"path": src, "start": start, "end": end, "source_start": source_start,
+                      "focus_x": focus_x, "focus_y": focus_y,
                       "duration": min(wanted, max(0.0, source_duration - source_start)) if source_duration else wanted})
     return clips
 
@@ -146,7 +151,7 @@ def build_clip_filter(clips: List[Dict[str, Any]], width: int, height: int, fps:
             f"[{input_index}:v:0]trim=start={clip['source_start']:.6f}:duration={duration:.6f},"
             f"setpts=PTS-STARTPTS,fps={fps},"
             f"scale={width}:{height}:force_original_aspect_ratio=increase,"
-            f"crop={width}:{height},setsar=1,format=rgba[clip{i}]"
+            f"crop={width}:{height}:x='(iw-ow)*{clip['focus_x']:.4f}':y='(ih-oh)*{clip['focus_y']:.4f}',setsar=1,format=rgba[clip{i}]"
         )
         out = f"vout{i}"
         graph.append(f"[{previous}][clip{i}]overlay=0:0:eof_action=pass:shortest=0:enable='between(t,{start:.6f},{end:.6f})'[{out}]")
