@@ -296,18 +296,28 @@ def run_all(work_dir: Path) -> dict:
             "position": "bottom-right",
             "margin": 48,
         },
-        "animation": {
-            "file": "media/synthetic_broll.mp4",
-            "start": 4.0,
-            "end": 5.5,
-            "height": 220,
-            "position": "center",
-            "approved": True,
-        },
+        "animations": [
+            {
+                "file": "media/synthetic_broll.mp4",
+                "start": 0.0,
+                "end": 1.5,
+                "height": 220,
+                "position": "center",
+                "approved": True,
+            },
+            {
+                "file": "media/synthetic_broll.mp4",
+                "start": 4.0,
+                "end": 5.5,
+                "height": 220,
+                "position": "center",
+                "approved": True,
+            },
+        ],
     }, indent=2), encoding="utf-8")
     branded = rp / "out/final_branded.mp4"
     brand_result = brand_overlay.apply_branding(rp, rp / "out/final.mp4", branded, Path("brand_config.json"))
-    assert brand_result["status"] == "ok" and branded.is_file()
+    assert brand_result["status"] == "ok" and brand_result["animation_count"] == 2 and branded.is_file()
     assert brand_result["audio_codec"] == "aac" and abs(brand_result["duration_seconds"] - dur) < 0.12
     results.append({"id": "E2E-BRANDING-OVERLAY", "name": "Watermark + approved MP4 animation overlay; audio/duration preserved", "status": "PASS", "detail": brand_result})
 
