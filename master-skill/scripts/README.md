@@ -50,6 +50,16 @@ python scripts/media_intake.py --project PROJECT --input media_inbox --sample-co
 This creates `media_intake/media_inventory.json`, extracted video sample frames and a labeled `media_intake/contact_sheet.jpg`. Source assets are read-only. Still-image thumbnails and contact-sheet tiles preserve the complete frame (letterboxed rather than center-cropped); EXIF orientation is applied before dimensions/capture. The inventory also reports unreadable files separately from unsupported extensions in `error_count`, `ignored_count` and `ignored_files`. Use the inventory and contact sheet for visual selection, then create `media_clips.json` for the renderer. GIF is treated as a video input and sampled using decoded frame timing. Semantic scene selection is performed by the active multimodal model after inspecting the contact sheet; the Python helper itself does not classify scenes.
 
 
+## Brand asset integrity check
+
+After copying approved Dropbox assets into the project-local branding folder, verify byte identity against the pinned manifest:
+
+```bash
+python scripts/verify_brand_assets.py --root PROJECT/branding --manifest brand_assets_manifest.example.json
+```
+
+The check does not enable assets or approve animation roles.
+
 ## Optional brand overlays
 
 See [`../BRANDING_MODULE.md`](../BRANDING_MODULE.md) for the separate branding workflow and asset approval rules. Start from [`../brand_config.example.json`](../brand_config.example.json), which is safely disabled by default. Use `brand_config.json` to select the Dropbox-supplied watermark PNG and, only after visual inspection/approval, an animation GIF/MP4. Then run:
