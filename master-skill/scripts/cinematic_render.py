@@ -99,6 +99,8 @@ def load_video_clips(project: Path, audio_duration: float) -> List[Dict[str, Any
     if not manifest.is_file():
         return []
     data = json.loads(manifest.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("media_clips.json: root must be an object")
     entries = data.get("clips", [])
     if not isinstance(entries, list):
         raise ValueError("media_clips.json: 'clips' must be a list")
