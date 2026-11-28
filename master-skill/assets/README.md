@@ -28,7 +28,7 @@ The supplied branding ZIP was inspected and contained these original PNG assets:
 - `watermark/SPARKEDGE_WATERMARK_420.png`
 - `watermark/SPARKEDGE_ICON_WATERMARK_256.png`
 
-These static PNG files have been identified in the supplied ZIP, but their presence in the ZIP does not mean they have been committed into this repository. Keep this status explicit until the files are added and verified in GitHub.
+All six PNGs were re-extracted from the supplied ZIP and each file's size plus Dropbox block-based content hash matched the existing manifest exactly. Their source integrity is verified. They are **not yet committed into this repository**, so do not assume the `logo/` or `watermark/` paths exist in a GitHub checkout.
 
 ## Identity and editing rules
 
