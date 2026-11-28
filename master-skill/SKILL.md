@@ -241,7 +241,7 @@ Example configuration:
 Run:
 
 ```bash
-python scripts/brand_overlay.py --project PROJECT --input out/final.mp4 --out out/final_branded.mp4
+python scripts/brand_overlay.py --project PROJECT --input out/final.mp4 --out out/final_video.mp4
 ```
 
 Supported positions: `top-left`, `top-right`, `bottom-left`, `bottom-right`, `center`. Keep the preview-named electric reveal GIF disabled unless explicitly approved. Do not guess the role of the other supplied GIF/MP4: inspect the actual asset first. If a brand file is unavailable, omit that overlay; never fabricate or redraw the logo.
@@ -254,6 +254,7 @@ Before delivery:
 - inspect Hindi conjuncts/matras and Roman Hinglish spelling;
 - check safe margins, readable type, no clipped props or faces;
 - check new brand master logo integrity and watermark opacity;
+- if branding is enabled, verify `out/final_video.mp4` exists, plays, and retains the same narration duration/audio codec as the base render;
 - check black/frozen frames, frame rate, resolution and full narration duration;
 - check audio peaks/clipping and voice intelligibility;
 - verify output file exists and is playable with `ffprobe`.
