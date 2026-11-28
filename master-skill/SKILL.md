@@ -227,14 +227,24 @@ Example configuration:
     "position": "bottom-right",
     "margin": 48
   },
-  "animation": {
-    "file": "branding/approved_logo_animation.gif",
-    "start": 0.0,
-    "end": 1.8,
-    "height": 480,
-    "position": "center",
-    "approved": true
-  }
+  "animations": [
+    {
+      "file": "branding/approved_intro.gif",
+      "start": 0.0,
+      "end": 1.8,
+      "height": 480,
+      "position": "center",
+      "approved": true
+    },
+    {
+      "file": "branding/approved_outro.mp4",
+      "start": 26.0,
+      "end": 29.0,
+      "height": 480,
+      "position": "center",
+      "approved": true
+    }
+  ]
 }
 ```
 
@@ -244,7 +254,7 @@ Run:
 python scripts/brand_overlay.py --project PROJECT --input out/final.mp4 --out out/final_video.mp4
 ```
 
-Supported positions: `top-left`, `top-right`, `bottom-left`, `bottom-right`, `center`. Keep the preview-named electric reveal GIF disabled unless explicitly approved. Do not guess the role of the other supplied GIF/MP4: inspect the actual asset first. If a brand file is unavailable, omit that overlay; never fabricate or redraw the logo.
+The `animations` array supports separate approved intro and outro overlays in one pass; the older single `animation` object remains supported for backward compatibility. Each animation must set `approved: true` and a time range inside the rendered video. Supported positions: `top-left`, `top-right`, `bottom-left`, `bottom-right`, `center`. Keep the preview-named electric reveal GIF disabled unless explicitly approved. Do not guess the role of the other supplied GIF/MP4: inspect the actual asset first. If a brand file is unavailable, omit that overlay; never fabricate or redraw the logo.
 
 ## 9. QA and delivery
 
