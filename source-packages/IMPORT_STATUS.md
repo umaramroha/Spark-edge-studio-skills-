@@ -10,7 +10,7 @@ Last verified: 2026-11-28
 
 ## GitHub source staging
 
-- `source-packages/faceless-shorts/`: 48 text/source files imported and verified.
+- `source-packages/faceless-shorts/`: 51 text/source files imported and verified.
   - Main Skill and README; all six STYLE.md guides.
   - Shared setup/voice/word scripts.
   - Deep Dive example renderer, timing/caption modules and capture/mix tools.
@@ -24,7 +24,7 @@ Last verified: 2026-11-28
   - Plugin manifests, test and GitHub workflow.
   - MIT license retained.
 
-Total staged source files: 93 (48 Faceless Shorts + 45 Cinematic Skill), excluding this status report.
+Total staged source files: 96 (51 Faceless Shorts + 45 Cinematic Skill), excluding this status report.
 
 ## Not yet imported
 
