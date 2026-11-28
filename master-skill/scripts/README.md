@@ -14,7 +14,7 @@ These scripts are copied from the existing user-supplied SparkEdge Studio Dropbo
 | `test_hindi_render.py` | Hindi glyph-shaping diagnostic render test |
 | `test_regression_suite.py` | Regression checks for the cinematic/Hindi workflow |
 | `cinematic_captions.py` | Cinematic caption layout/rendering support |
-| `cinematic_render.py` | Offline cinematic video rendering support |
+| `cinematic_render.py` | Offline cinematic rendering with optional moving-video overlays via `media_clips.json` |
 | `audio_pipeline.py` | Audio pipeline helper and mood fallbacks |
 | `word_timing.py` | Word/phrase timing helper |
 | `hindi_timing.py` | Hindi/Hinglish timing estimation helper; estimates are not verified forced alignment |
@@ -31,3 +31,8 @@ These scripts are copied from the existing user-supplied SparkEdge Studio Dropbo
 - Do not claim a test passed unless it was actually executed in the target runtime.
 - For Devanagari output, run `python3 scripts/test_hindi_render.py` and visually inspect its diagnostic frame before a full render.
 - Keep the original narration duration intact; timing estimates must not be described as exact word alignment.
+
+
+## Moving video overlays
+
+`cinematic_render.py` accepts an optional project-local `media_clips.json`. Each clip entry uses `file`, `start`, `end`, and optional `source_start` (all times in seconds). Paths are resolved relative to the project directory. Supplied clip audio is ignored; the narration remains the sole audio master. Video is center-cropped to the render aspect ratio. See the Master Skill's User media intake section for the manifest example and limitations. This implementation is committed but still requires a short end-to-end test in the actual Gemini runtime before production sign-off.
