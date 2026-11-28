@@ -27,7 +27,7 @@ def probe_duration(path: Path) -> float:
     return float(out)
 
 
-def run_pipeline(project: Path, mood: str | None = None, bpm: float = 84.0) -> dict:
+def run_pipeline(project: Path, mood: str | None = None, bpm: float = 84.0, include_music: bool = False) -> dict:
     project = project.resolve()
     narration = project / "audio/narration.wav"
     if not narration.is_file():
@@ -51,26 +51,27 @@ def run_pipeline(project: Path, mood: str | None = None, bpm: float = 84.0) -> d
             bed_mood = cues_data.get("bed_mood", "documentary")
 
     music_path = project / "audio/music.wav"
-    subprocess.run(
-        [
-            sys.executable,
-            str(HERE / "music_bed.py"),
-            "--duration",
-            f"{nar_dur:.3f}",
-            "--mood",
-            bed_mood,
-            "--bpm",
-            str(bpm),
-            "--out",
-            str(music_path),
-        ],
-        check=True,
-    )
+    if include_music:
+        subprocess.run(
+            [
+                sys.executable,
+                str(HERE / "music_bed.py"),
+                "--duration",
+                f"{nar_dur:.3f}",
+                "--mood",
+                bed_mood,
+                "--bpm",
+                str(bpm),
+                "--out",
+                str(music_path),
+            ],
+            check=True,
+        )
 
-    subprocess.run(
-        [sys.executable, str(HERE / "audio_engine.py"), "--project", str(project)],
-        check=True,
-    )
+    engine_cmd = [sys.executable, str(HERE / "audio_engine.py"), "--project", str(project)]
+    if include_music:
+        engine_cmd.extend(["--music", str(music_path)])
+    subprocess.run(engine_cmd, check=True)
 
     mix_path = project / "audio/mix.wav"
     mix_dur = probe_duration(mix_path)
@@ -81,7 +82,8 @@ def run_pipeline(project: Path, mood: str | None = None, bpm: float = 84.0) -> d
         "status": "ok",
         "narration_duration_s": round(nar_dur, 3),
         "mix_duration_s": round(mix_dur, 3),
-        "mood_requested": bed_mood,
+        "mood_requested": bed_mood if include_music else None,
+        "music_used": include_music,
         "mix_output": str(mix_path),
     }
 
@@ -91,8 +93,9 @@ def main() -> None:
     ap.add_argument("--project", required=True)
     ap.add_argument("--mood", default=None)
     ap.add_argument("--bpm", type=float, default=84.0)
+    ap.add_argument("--music", action="store_true", help="Explicitly approve generation and mixing of a procedural music bed")
     a = ap.parse_args()
-    res = run_pipeline(Path(a.project), mood=a.mood, bpm=a.bpm)
+    res = run_pipeline(Path(a.project), mood=a.mood, bpm=a.bpm, include_music=a.music)
     print(json.dumps(res, indent=2))
 
 
