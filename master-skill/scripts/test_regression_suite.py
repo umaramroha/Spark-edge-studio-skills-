@@ -212,8 +212,8 @@ def run_all(work_dir: Path) -> dict:
     mixed_duration = audio_engine.probe_duration(audio_dir / "audio/mix.wav")
     assert abs(mixed_duration - 2.0) < 0.05, f"SFX metadata extended mix beyond narration: {mixed_duration}"
     music_run = subprocess.run(
-        [sys.executable, str(SCRIPTS_DIR / "audio_engine.py"), "--project", str(audio_dir), "--music", str(audio_dir / "audio/music.wav")],
-        check=True, capture_output=True, text=True,
+        [sys.executable, str(SCRIPTS_DIR / "audio_engine.py"), "--project", str(audio_dir), "--music", "audio/music.wav"],
+        check=True, capture_output=True, text=True, cwd=audio_dir,
     )
     assert json.loads(music_run.stdout)["music_used"] is True, "Explicit music opt-in was ignored"
     results.append({"id": "REG-07", "name": "Narration duration clamp + stale music is ignored unless explicitly approved", "status": "PASS", "detail": {"narration_s": 2.0, "mix_s": mixed_duration, "explicit_music_opt_in": True}})
