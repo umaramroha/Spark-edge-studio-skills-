@@ -28,7 +28,7 @@ Dropbox metadata was re-checked on 2026-11-28 for all six logo/wordmark/watermar
 
 At render time, copy only verified, role-approved assets into the project-local `branding/` folder (or use an already mounted Dropbox folder). Do not assume a Gemini runtime can access the connected Dropbox account directly. If binary assets are unavailable in the runtime, skip branding overlays and render the base video; report the missing filenames instead of creating substitutes.
 
-Keep source files unchanged. Copy approved binary assets into the final package only after their exact role and integrity are verified. The video-generation Skill must fall back to the static master logo from this later branding package if an animation is unavailable. Never substitute a newly generated or recolored logo.
+Keep source files unchanged. Copy approved binary assets into the final package only after their exact role and integrity are verified. If an animation is unavailable but the verified static master logo is staged, use the static logo. If no approved logo binary is staged in the active runtime, skip branding and report the missing asset. Never substitute a newly generated or recolored logo.
 
 ## Branding module integration (Part 3)
 
@@ -74,4 +74,5 @@ Keep source files unchanged. Copy approved binary assets into the final package 
 - Added finite-number, timeline and source-media duration validation. Out-of-range selected clips now fail clearly instead of being silently shortened.
 - Added regression coverage for main-pipeline Devanagari/mixed captions, Hindi timing punctuation, audio-duration clamping, and invalid clip ranges. Synthetic render test is explicitly not labelled as Gemini runtime E2E.
 - Updated source package counts (169 staged, 68 not staged), corrected inventory documentation, and added `THIRD_PARTY_NOTICES.md` with the full upstream MIT notice.
-- These changes require a fresh GitHub Actions run on the final follow-up commit. Actual Gemini runtime and Dropbox binary inspection remain external verification gates.
+- GitHub Actions run [46165692859](https://github.com/umaramroha/Spark-edge-studio-skills-/actions/runs/46165692859) passed on code commit `61fb3d3dc0cb06858f63d565dccf3ee64250974f`, including dependency/font checks, compilation and the expanded regression suite. Subsequent edits are documentation-only and trigger their own CI run.
+- Actual Gemini runtime and Dropbox binary inspection remain external verification gates.
