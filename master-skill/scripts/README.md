@@ -58,3 +58,8 @@ python scripts/brand_overlay.py --project PROJECT --input out/final.mp4 --out ou
 ```
 
 Watermark fields: `file`, `height`, `opacity`, `position`, `margin`. Animation fields: `file`, `start`, `end`, `height`, `position`, and mandatory `approved: true`. Supported positions are the four corners and `center`. The module ignores animation audio, copies the base narration audio, and rejects a change in duration/resolution/audio codec. It does not append a separate duration-extending outro. Keep the preview-named logo reveal disabled unless approved.
+
+
+## Brand asset availability
+
+The branding package is maintained separately in Dropbox. The renderer expects a project-local `branding/` folder or a verified mounted path; it does not log into Dropbox or download files. If brand assets are not present in the current runtime, skip the overlay and continue with the base render. Never use the preview-named reveal GIF as a production asset without explicit approval. `brand_overlay.py` supports the legacy `animation` object and the newer `animations` array for separate intro/outro timing windows; each animation must have `approved: true`. All logo overlays are bounded to the output frame while preserving aspect ratio.
