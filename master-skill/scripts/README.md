@@ -36,3 +36,14 @@ These scripts are copied from the existing user-supplied SparkEdge Studio Dropbo
 ## Moving video overlays
 
 `cinematic_render.py` accepts an optional project-local `media_clips.json`. Each clip entry uses `file`, `start`, `end`, and optional `source_start` (all times in seconds). Paths are resolved relative to the project directory. Supplied clip audio is ignored; the narration remains the sole audio master. Video is center-cropped to the render aspect ratio. See the Master Skill's User media intake section for the manifest example and limitations. This implementation is committed but still requires a short end-to-end test in the actual Gemini runtime before production sign-off.
+
+
+## User media intake
+
+Put supplied clips, animated GIFs and still images in `PROJECT/media_inbox/`, then run:
+
+```bash
+python scripts/media_intake.py --project PROJECT --input media_inbox --sample-count 8
+```
+
+This creates `media_intake/media_inventory.json`, extracted video sample frames and a labeled `media_intake/contact_sheet.jpg`. Source assets are read-only. Use the inventory and contact sheet for visual selection, then create `media_clips.json` for the renderer. GIF is treated as a video input and sampled with FFmpeg. Semantic scene selection is performed by the active multimodal model after inspecting the contact sheet; the Python helper itself does not classify scenes.
