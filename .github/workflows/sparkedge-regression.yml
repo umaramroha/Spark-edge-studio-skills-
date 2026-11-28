@@ -7,12 +7,18 @@ on:
       - "master-skill/scripts/**"
       - "master-skill/*.md"
       - "master-skill/*.json"
+      - "docs/*.md"
+      - "source-packages/*.md"
+      - "README.md"
       - ".github/workflows/sparkedge-regression.yml"
   pull_request:
     paths:
       - "master-skill/scripts/**"
       - "master-skill/*.md"
       - "master-skill/*.json"
+      - "docs/*.md"
+      - "source-packages/*.md"
+      - "README.md"
       - ".github/workflows/sparkedge-regression.yml"
   workflow_dispatch:
 
