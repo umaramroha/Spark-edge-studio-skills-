@@ -475,7 +475,23 @@ def run_all(work_dir: Path) -> dict:
     brand_result = brand_overlay.apply_branding(rp, rp / "out/final.mp4", branded, Path("brand_config.json"))
     assert brand_result["status"] == "ok" and brand_result["animation_count"] == 2 and branded.is_file()
     assert brand_result["audio_codec"] == "aac" and abs(brand_result["duration_seconds"] - dur) < 0.12
-    results.append({"id": "SYNTHETIC-BRANDING-OVERLAY", "name": "Synthetic watermark + approved MP4 animation overlay; audio/duration preserved", "status": "PASS", "detail": brand_result})
+    # Invalid/non-finite configuration must fail before FFmpeg is invoked.
+    invalid_brand_configs = [
+        {"watermark": "branding/test_watermark.png", "animations": []},
+        {"watermark": None, "animations": [{"file": "media/synthetic_broll.mp4", "start": float("nan"), "end": 1.0, "approved": True}]},
+        {"watermark": None, "animations": [{"file": "media/synthetic_broll.mp4", "start": 0.0, "end": dur + 0.01, "approved": True}]},
+    ]
+    for invalid_config in invalid_brand_configs:
+        (rp / "brand_config.json").write_text(json.dumps(invalid_config), encoding="utf-8")
+        try:
+            brand_overlay.apply_branding(rp, rp / "out/final.mp4", rp / "out/invalid_branded.mp4", Path("brand_config.json"))
+            raise AssertionError(f"Invalid brand config was accepted: {invalid_config}")
+        except ValueError:
+            pass
+    (rp / "brand_config.json").write_text(json.dumps({"watermark": None, "animations": []}), encoding="utf-8")
+    skipped_brand = brand_overlay.apply_branding(rp, rp / "out/final.mp4", rp / "out/should_skip.mp4", Path("brand_config.json"))
+    assert skipped_brand["status"] == "skipped" and not (rp / "out/should_skip.mp4").exists()
+    results.append({"id": "SYNTHETIC-BRANDING-OVERLAY", "name": "Synthetic watermark + approved MP4 animation overlay; audio/duration preserved; invalid config rejected", "status": "PASS", "detail": brand_result})
 
     # 13. Dropbox content-hash verification for staged brand assets.
     verify_root = work_dir / "brand_asset_verification"
