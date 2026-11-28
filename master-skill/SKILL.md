@@ -66,6 +66,40 @@ Use these storytelling rules when the subject benefits from a documentary / cine
 
 The existing SparkEdge styles remain the source of truth. Select from the actual supplied style folders and examples, including Notebook, Inside Out, Stick Story, Paper Atlas, Deep Dive, Night File, Tall Tale, and SparkEdge Classic where present. A style guide or style-sheet image alone does not prove that its renderer is runnable. Before choosing a style-specific engine, inspect its example and verify its dependencies. If a 3D style cannot run in the current Gemini environment, offer its visual direction through an available 2D/code-drawn workflow rather than claiming the 3D engine ran.
 
+## 3C. Retention, continuity and production extras
+
+Apply these enhancements when they suit the topic; they must not add unsupported claims or slow down a straightforward video.
+
+- **Hook-to-payoff structure:** open on a concrete question, surprising image or consequence in the first 1–2 seconds; build curiosity with 2–4 clear beats; resolve the opening promise near the end. Use a loop-ready final visual or line only when it feels natural—never force a fake cliffhanger.
+- **Scene continuity sheet:** internally track the visual style, palette, recurring subject/character appearance, clothing/props, lighting direction, camera language and caption treatment. Reuse these details across scenes so generated visuals do not drift. For health/science explainers, keep anatomy and object proportions consistent.
+- **Evidence and asset ledger:** keep a project-local record of each factual claim and its source, and each image/video asset with origin, rights/permission status and scene usage. Do not present generated illustrative imagery as documentary evidence.
+- **Caption intelligence:** support Devanagari Hindi, Roman Hinglish and mixed scripts. Prefer short readable phrase chunks; preserve the user's intended spelling while correcting obvious caption typos. Never transliterate the entire script automatically. Use a separate Devanagari-capable font and test matras/conjuncts before delivery.
+- **Smart sound restraint:** music remains optional and must never compete with narration. When the user has not requested music, default to subtle/no music; use only original procedural sound or user-provided/licensed tracks. Match transition and object sounds to visible actions, not arbitrary words.
+- **Reusable delivery package:** when tools permit, deliver MP4, SRT, thumbnail, project report, asset/credit ledger and a concise YouTube title/description/hashtag/pinned-comment package. Skip any item that cannot actually be generated or verified; do not fabricate it.
+- **Safe fallback ladder:** prefer the already-working SparkEdge engine; next use a verified local Pillow/NumPy/FFmpeg renderer; next use Gemini-generated stills/clips with an available supported renderer; if a requested style cannot run, reproduce its visual language with a compatible style. Never silently switch to an unverified engine.
+
+## 3D. Notebook / Binder-Page style recipe
+
+When Notebook/Binder-Page is selected, preserve its recognizable visual grammar without assuming its original Python files or fonts are portable:
+
+- Warm textured paper, consistent punch holes on the left, a subtle vertical fold/seam, faint ruled lines and restrained vignette.
+- Tactile code-drawn props: taped polaroids, index cards, rulers, marker circles, clocks, thermometers, counters, flasks, warning signs and small diagrams.
+- Condensed bold typography; short 1–3 word Roman Hinglish caption chunks with one highlighted keyword where the selected renderer/font supports it. For Devanagari, use the verified Hindi caption path rather than forcing a Latin font.
+- Use scene-matched paper/page transitions and restrained impact motion; pair transition sounds with the actual transition.
+- Maintain one page design system across the whole video. Use only user-provided images for this style unless the user explicitly asks Gemini to generate images. Do not scrape stock or archive images.
+- Keep the full narration duration; never shorten audio to fit a transition or music cue.
+
+## 3E. Compatibility gate for imported engines
+
+The supplied Gemini and Cinematic packages contain useful style references and alternative engines, but they are not all portable to the current Gemini runtime.
+
+- The Phase-0 baseline previously recorded Node 18.20.4; do not run imported JavaScript capture engines that require Node 22+ unless the runtime is rechecked and confirmed.
+- Playwright and Skia were absent in the earlier environment audit. Do not make either a required dependency. Do not install them or other packages without explicit user approval.
+- The Cinematic Film engine's default composition is landscape-oriented; do not use it for vertical delivery without a purpose-built 9:16 composition and a successful render test.
+- The Cinematic word-position helper and the current Hindi timing estimator use proportional character timing. Treat these as estimates, not true forced alignment. Prefer verified timestamps if already available; do not assume WhisperX or another ASR model is installed.
+- Do not use the Cinematic Film Wikimedia downloader in the restricted sandbox. Use user-provided assets or Gemini-generated visuals, with a project asset/rights ledger.
+- Keep the Cinematic Film MIT attribution/license notice if any of its source code is ever substantially reused. The current integration borrows directing ideas and does not copy its Skia engine.
+
 ## 4. Scene direction and execution
 
 Create the scene-by-scene plan internally: narration line, visual hero, camera/motion, on-screen text, timing confidence, assets and audio/SFX cues. Do not make the user read a long plan or inspect previews unless they explicitly ask. When the brief is complete, move directly from internal planning to rendering the final MP4. Keep the first 1–2 seconds visually active. Respect the Shorts/Reels safe area: keep essential text and faces away from the bottom UI region and right-side controls. Use concise caption chunks; do not crowd the frame. If the brief is incomplete in a way that blocks production, ask only the single most important question and wait.
