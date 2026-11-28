@@ -24,7 +24,7 @@ MOOD_REVEAL = {
     "surprise": "impact", "hopeful": "shimmer", "positive": "shimmer",
     "playful": "pop", "calm": "shimmer", "emotional": "pulse",
 }
-ALLOWED = {"whoosh", "impact", "heartbeat", "tick", "riser", "pulse", "shimmer", "pop"}
+ALLOWED = {"whoosh", "impact", "heartbeat", "tick", "riser", "pulse", "shimmer", "pop", "paper", "page_turn", "object_place", "soft_place", "footstep", "door_creak"}
 
 
 def finite_number(value, field, index):
@@ -56,6 +56,26 @@ def make_cues(plan: dict) -> dict:
         transition = str(scene.get("transition", "cut" if i == 0 else "cut")).lower()
         emotion = str(scene.get("emotion", "neutral")).lower()
         emphasis = str(scene.get("beat", "")).lower()
+        # Explicit visible/audible actions are the preferred source of Foley cues.
+        # Each event time is relative to the scene start; invalid events fail closed.
+        events = scene.get("sfx", [])
+        if events is None:
+            events = []
+        if not isinstance(events, list):
+            raise ValueError(f"scene[{i}].sfx must be a list")
+        for j, event in enumerate(events):
+            if not isinstance(event, dict):
+                raise ValueError(f"scene[{i}].sfx[{j}] must be an object")
+            typ = str(event.get("type", "")).strip().lower()
+            if typ not in ALLOWED:
+                raise ValueError(f"scene[{i}].sfx[{j}] has unsupported type: {typ}")
+            rel = finite_number(event.get("at", 0), f"sfx[{j}].at", i)
+            cue_dur = finite_number(event.get("dur", .45), f"sfx[{j}].dur", i)
+            gain = finite_number(event.get("gain", .24), f"sfx[{j}].gain", i)
+            pan = finite_number(event.get("pan", 0), f"sfx[{j}].pan", i)
+            if rel < 0 or rel >= end - start or cue_dur <= 0 or not 0 <= gain <= 4 or not -1 <= pan <= 1:
+                raise ValueError(f"scene[{i}].sfx[{j}] has out-of-range timing/gain/pan")
+            cues.append({"t": round(start + rel, 3), "type": typ, "dur": cue_dur, "gain": gain, "pan": pan})
         # One restrained transition cue at a scene boundary; never on every cut.
         # Explicit story beats take priority over a generic transition at the same cut.
         has_story_beat = emphasis in {"reveal", "key_fact", "turning_point", "warning"}
@@ -68,8 +88,9 @@ def make_cues(plan: dict) -> dict:
             cues.append({"t": round(max(start, end - 1.0), 3), "type": "riser", "dur": .9, "gain": .18})
     # Avoid dense cue clusters: keep at least 0.65 seconds between starts.
     filtered = []
-    for cue in sorted(cues, key=lambda x: x["t"]):
-        if filtered and cue["t"] - filtered[-1]["t"] < .65:
+    for cue in sorted(cues, key=lambda x: (x["t"], 0 if x["type"] in {"paper", "page_turn", "object_place", "soft_place", "footstep", "door_creak"} else 1)):
+        is_foley = cue["type"] in {"paper", "page_turn", "object_place", "soft_place", "footstep", "door_creak"}
+        if filtered and cue["t"] - filtered[-1]["t"] < .65 and not is_foley:
             continue
         if cue["type"] not in ALLOWED: continue
         filtered.append(cue)
