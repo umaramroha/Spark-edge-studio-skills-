@@ -29,7 +29,8 @@ This is a selective source import, not a complete byte-for-byte mirror of the Dr
 - `master-skill/SKILL.md` is the consolidated production Skill; `original/SKILL.md` remains untouched.
 - The main caption pipeline now uses a dual-font renderer: Noto Sans Devanagari + Pillow RAQM for Hindi and Noto Sans for Latin runs.
 - The production `scripts/hindi_timing.py` supports Devanagari, Roman Hinglish and mixed-script input. Word timings remain estimates, not forced alignment.
-- Audio mixing clamps SFX/music output to measured narration duration.
+- Audio mixing clamps SFX/music output to measured narration duration and rejects non-finite/out-of-range cue parameters.
+- Hindi timing validates optional manual line cuts and prevents automatic pause anchors crossing later locked cuts.
 - Moving-video source ranges are validated and rejected if they exceed the actual clip duration.
 - Branding remains an optional post-render layer. Actual Dropbox PNG/GIF/MP4 transfer and visual inspection are still pending.
 - GitHub regression tests validate synthetic workflows only; actual Gemini runtime execution is still pending.
