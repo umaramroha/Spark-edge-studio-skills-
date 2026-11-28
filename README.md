@@ -27,10 +27,12 @@ Inventory the supplied source packages, compare their actual instructions/script
 
 ## Current implementation status
 
-- Original Skill preserved at `original/SKILL.md`.
-- Consolidated Skill draft at `master-skill/SKILL.md`; direct-to-final workflow wording has been aligned so routine previews/approval stops are not required when the brief is complete.
-- 15 supporting Python scripts are present under `master-skill/scripts/`.
-- Script usage notes are in `master-skill/scripts/README.md`.
-- Branding asset destinations and identity rules are documented in `master-skill/assets/README.md`.
+- Original Skill preserved unchanged at `original/SKILL.md` (14,097 characters); the consolidated Master Skill is maintained separately at `master-skill/SKILL.md`.
+- The Master Skill keeps the existing SparkEdge renderer as its baseline and includes selective Faceless Shorts/Cinematic features.
+- Direct-to-final workflow wording is aligned: no routine previews or approval stops when the brief is complete.
+- 15 supporting Python scripts are present under `master-skill/scripts/`; script usage notes are in `master-skill/scripts/README.md`.
+- Branding identity rules and six source logo/wordmark/watermark files are documented in `master-skill/ASSET_MANIFEST.md`. Dropbox metadata and exact source sizes were re-verified on 2026-11-28, but the binary assets are not yet in GitHub.
+- Automatic user-media intake is now specified: accept short AI-generated clips and images, select useful segments, crop/reframe to 9:16 and place them into the existing timeline. This is a target requirement, not a completed feature: `cinematic_render.py` currently supports still-image scene backgrounds only; moving-video compositing remains to be implemented and tested.
+- The latest Dropbox ↔ GitHub source-folder comparison is recorded in `source-packages/IMPORT_STATUS.md`; 68 source-package files remain unstaged (45 vendor files, 18 binary assets and 5 Cinematic Skill files).
 
-**Not yet complete:** binary logo/watermark/GIF/MP4 files have not been committed; supplied ZIP archives have not all been extracted and compared; final runtime testing in Gemini has not been performed. Do not treat this repository as a finished production package yet.
+**Not yet complete:** moving-video compositing and automated clip selection; binary logo/watermark/GIF/MP4 transfer; final Gemini runtime and end-to-end testing; full extraction/comparison of every supplied ZIP archive. Do not treat this repository as a finished production package yet.
