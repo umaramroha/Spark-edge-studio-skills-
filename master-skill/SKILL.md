@@ -175,7 +175,7 @@ Place user-supplied MP4/MOV/WebM/MKV/AVI/GIF clips and still images in `PROJECT/
 python scripts/media_intake.py --project PROJECT --input media_inbox --sample-count 8
 ```
 
-The helper writes `PROJECT/media_intake/media_inventory.json`, sampled video frames and a labeled `contact_sheet.jpg`. It never modifies source files. Inspect the contact sheet and inventory with the available multimodal vision capability, identify useful ranges that match the narration, and write `PROJECT/media_clips.json` automatically. Do not ask the user to trim/crop clips manually. If a file cannot be probed or decoded, record the failure and use another supplied asset or the existing renderer fallback.
+The helper writes `PROJECT/media_intake/media_inventory.json`, sampled video frames and a labeled `contact_sheet.jpg`. It never modifies source files. It applies EXIF orientation to still images and preserves their full frame in thumbnails/contact sheets instead of center-cropping; unsupported extensions and unreadable files are reported separately. Inspect the contact sheet and inventory with the available multimodal vision capability, identify useful ranges that match the narration, and write `PROJECT/media_clips.json` automatically. Do not ask the user to trim/crop clips manually. If a file cannot be probed or decoded, record the failure and use another supplied asset or the existing renderer fallback.
 
 ### Renderer clip manifest
 
