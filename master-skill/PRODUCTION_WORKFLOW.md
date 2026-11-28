@@ -52,14 +52,22 @@ python3 scripts/media_intake.py --project PROJECT --input media_inbox --sample-c
 ```
 
 4. Inspect `media_intake/media_inventory.json` and `contact_sheet.jpg` with the available multimodal vision capability. Select only relevant, decodable moments. This semantic selection is done by the active model, not by the Python intake script.
-5. Build `scene_plan.json` and either `data/lines.json` or `audio/timing.json` for the selected renderer. Keep caption/scene timing within measured narration duration. Use real pause/user/verified alignment times where available; mark estimates honestly.
+5. For Hindi/Hinglish scripts, put the approved narration lines in `script.json` and generate pause-anchored estimated timings:
+
+```bash
+python3 scripts/hindi_timing.py PROJECT --audio audio/narration.wav
+# Optional: lock the line-boundary times (seconds from audio start)
+python3 scripts/hindi_timing.py PROJECT --audio audio/narration.wav --cuts "2.4,5.8,9.1"
+```
+
+   Supply one timestamp per line boundary (or include the first line start as the first value). Manual cuts must be finite, increasing and inside detected speech. Automatic pause anchors stay between locked cuts. Word-level times remain estimates, not forced alignment. The script writes `data/lines.json`, `data/words.json` and `data/words.txt`. Then build `scene_plan.json` for the selected renderer. Keep caption/scene timing within measured narration duration.
 6. If moving footage is selected, write `media_clips.json` using narration-timeline `start`/`end`, source `source_start`, and inspected static focal coordinates. Split a clip into segments when its subject moves substantially. Continuous subject tracking is not implemented.
 
 ## 4. Audio policy — narration remains master
 
 - **Default: narration only.** Do not generate music or SFX just to fill silence.
 - If no optional audio is requested, pass `--audio audio/narration.wav` to the renderer. This avoids accidentally picking up a stale `audio/mix.wav`.
-- If SFX are requested, create/approve `audio/sfx_cues.json`, then run:
+- If SFX are requested, create/approve `audio/sfx_cues.json` with finite cue times, positive durations, non-negative gains (maximum 4.0) and pan values from -1 to 1, then run:
 
 ```bash
 python3 scripts/audio_engine.py --project PROJECT
