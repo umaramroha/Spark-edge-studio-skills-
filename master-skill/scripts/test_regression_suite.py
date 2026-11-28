@@ -118,12 +118,12 @@ def run_all(work_dir: Path) -> dict:
     dev_img.alpha_composite(hindi_layer.resize(dev_img.size))
     hindi_png = work_dir / "regression_devanagari_mixed.png"
     dev_img.save(hindi_png)
-    results.append({"id": "REG-04", "name": "Main caption pipeline Devanagari + mixed Hindi/English via RAQM", "status": "PASS", "detail": str(hindi_png)})
+    results.append({"id": "REG-05", "name": "Main caption pipeline Devanagari + mixed Hindi/English via RAQM", "status": "PASS", "detail": str(hindi_png)})
     import hindi_timing
     assert hindi_timing.norm("क्षेत्र।") == "क्षेत्र"
     assert hindi_timing.word_weight("क्षेत्र।") > hindi_timing.word_weight("क्षेत्र")
     assert hindi_timing.word_weight("हेलो,") > hindi_timing.word_weight("हेलो")
-    results.append({"id": "REG-04B", "name": "Production Hindi timing preserves Devanagari tokens and danda punctuation", "status": "PASS"})
+    results.append({"id": "REG-06", "name": "Production Hindi timing preserves Devanagari tokens and danda punctuation", "status": "PASS"})
 
     # 5. Narration duration remains the hard upper bound for SFX metadata and tails.
     assert audio_engine.narration_master_duration(6.0, 12.0) == 6.0
@@ -142,7 +142,7 @@ def run_all(work_dir: Path) -> dict:
     subprocess.run([sys.executable, str(SCRIPTS_DIR / "audio_engine.py"), "--project", str(audio_dir)], check=True)
     mixed_duration = audio_engine.probe_duration(audio_dir / "audio/mix.wav")
     assert abs(mixed_duration - 2.0) < 0.05, f"SFX metadata extended mix beyond narration: {mixed_duration}"
-    results.append({"id": "REG-05", "name": "Audio mixer clamps longer SFX metadata/tails to narration duration", "status": "PASS", "detail": {"narration_s": 2.0, "mix_s": mixed_duration}})
+    results.append({"id": "REG-07", "name": "Audio mixer clamps longer SFX metadata/tails to narration duration", "status": "PASS", "detail": {"narration_s": 2.0, "mix_s": mixed_duration}})
 
     # 6. Font negative tests
     with mock.patch.object(hindi_font_renderer, "fc_match_font", return_value=None):
@@ -199,7 +199,7 @@ def run_all(work_dir: Path) -> dict:
     })
 
     # 6. cinematic_captions.py (_END_PUNCT == ',.?!;:' + SRT clamping)
-    assert cinematic_captions._END_PUNCT == set(",.?!;:")
+    assert cinematic_captions._END_PUNCT == set(",.?!;:।॥؟")
     srt_p = work_dir / "clamp_test.srt"
     chunks = [
         {"words": [("Tera", 0.2), ("mood?", 0.8)], "t0": 0.2, "t1": 2.0},
@@ -209,12 +209,12 @@ def run_all(work_dir: Path) -> dict:
     cinematic_captions.write_srt(chunks, total_duration=5.0, out_path=srt_p)
     srt_txt = srt_p.read_text(encoding="utf-8")
     assert "beyond" not in srt_txt and "00:00:05,000" in srt_txt
-    results.append({"id": "REG-05", "name": "cinematic_captions (_END_PUNCT + SRT clamping)", "status": "PASS", "detail": "Clamped at 5.0s, dropped cue past duration"})
+    results.append({"id": "REG-08", "name": "cinematic_captions (English/Hindi sentence stops + SRT clamping)", "status": "PASS", "detail": "Clamped at 5.0s, dropped cue past duration"})
 
     # 7. music_bed.py mood fallbacks
     assert music_bed.resolve_mood("playful") == "inspiring"
     assert music_bed.resolve_mood("mystery") == "tension"
-    results.append({"id": "REG-06", "name": "music_bed playful/mystery mood fallbacks", "status": "PASS", "detail": "playful->inspiring, mystery->tension"})
+    results.append({"id": "REG-09", "name": "music_bed playful/mystery mood fallbacks", "status": "PASS", "detail": "playful->inspiring, mystery->tension"})
 
     # 8. Negative tests for cinematic_render.py
     neg_dir = work_dir / "neg_render"
