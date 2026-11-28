@@ -161,8 +161,15 @@ def main():
     graph = "[0:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{:.6f},asplit=2[v][vk];[1:a]volume={}dB[s];".format(duration, a.sfx_db)
     labels = ["[v]", "[s]"]
     # Music is opt-in: never pick up a stale project/audio/music.wav implicitly.
-    music = Path(a.music).resolve() if a.music else None
-    if music is not None and music.is_file():
+    music = None
+    if a.music:
+        music = Path(a.music)
+        if not music.is_absolute():
+            music = project / music
+        music = music.resolve()
+        if not music.is_file():
+            raise FileNotFoundError(f"Requested music file not found: {music}")
+    if music is not None:
         inputs += ["-i", str(music)]
         graph += f"[2:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{duration:.6f},apad,volume={a.music_db}dB[m];[m][vk]sidechaincompress=threshold=0.025:ratio=4:attack=35:release=550[md];"
         labels.append("[md]")
