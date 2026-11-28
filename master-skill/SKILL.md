@@ -220,6 +220,8 @@ Expected static files include `SPARKEDGE_MASTER_ORIGINAL.png`, `SPARKEDGE_MASTER
 
 ### Optional branding overlays
 
+The standalone implementation guide is `BRANDING_MODULE.md`; start from `brand_config.example.json` (branding disabled by default). Keep this module separate from `original/SKILL.md` and the base renderer. The guide records asset roles, staging, animation approval, and final QA.
+
 After the base render, use `brand_overlay.py` with a project-local `brand_config.json` to add the supplied PNG watermark and, when visually verified and approved, a short GIF/MP4 logo animation over the opening hook or ending. This is an overlay, not a separate inserted segment: it must preserve the original narration audio and total video duration.
 
 Example configuration:
