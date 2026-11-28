@@ -14,11 +14,13 @@ This manifest records the separate branding package created after the original w
 
 ## Animation / video files supplied separately
 
-- `SPARKEDGE_ELECTRIC_LOGO_REVEAL_PREVIEW-1.gif` — explicitly named preview; do not silently promote it to final intro.
-- `Gemini_Generated_Gif_npeunnpeunnpeunn.gif` — supplied GIF; intended role must be confirmed by inspecting the asset.
-- `video_20261128_000538.mp4` — supplied MP4; role (intro, outro, or other clip) is not yet verified.
+- `/SPARKEDGE_ELECTRIC_LOGO_REVEAL_PREVIEW-1.gif` — 873,175 bytes; explicitly named preview; do not silently promote it to final intro.
+- `/Gemini_Generated_Gif_npeunnpeunnpeunn.gif` — 1,911,538 bytes; supplied animation; inspect its actual frames and verify role before assigning it to intro/outro.
+- `/video_20261128_000538.mp4` — 43,535,703 bytes; supplied MP4; role (intro, outro, or reusable footage) is not yet verified.
 
 ## Binary transfer status
+
+The six PNGs are in `/sparkedge_branding_v1/`; the two GIFs and MP4 are in the Dropbox root. These are user-supplied generated brand assets added after the original Skill, not assets inherited from the original Skill.
 
 Dropbox metadata was re-checked on 2026-11-28 for all six logo/wordmark/watermark PNGs above; all six are downloadable PNG files and their exact source sizes are recorded. Their binary contents have **not** yet been committed to GitHub. The available temporary-download route returned URLs, but the working container could not resolve the Dropbox download host, so no placeholder or reconstructed logo file was created. Keep the original Dropbox files as the source of truth until a verified binary transfer succeeds.
 
