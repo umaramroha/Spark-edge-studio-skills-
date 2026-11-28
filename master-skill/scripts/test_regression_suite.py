@@ -190,10 +190,23 @@ def run_all(work_dir: Path) -> dict:
         "duration": 8.0,
         "cues": [{"t": 1.8, "dur": 3.0, "type": "whoosh", "gain": 0.3}],
     }), encoding="utf-8")
-    subprocess.run([sys.executable, str(SCRIPTS_DIR / "audio_engine.py"), "--project", str(audio_dir)], check=True)
+    # A stale music.wav must not be mixed unless the caller explicitly opts in.
+    stale_music = music_bed.generate(2.0, "calm", seed=7, bpm=84)
+    wavfile.write(audio_dir / "audio/music.wav", 48000, np.int16(stale_music * 32767))
+    mix_run = subprocess.run(
+        [sys.executable, str(SCRIPTS_DIR / "audio_engine.py"), "--project", str(audio_dir)],
+        check=True, capture_output=True, text=True,
+    )
+    mix_report = json.loads(mix_run.stdout)
+    assert mix_report["music_used"] is False, "Audio engine silently picked up a stale music.wav"
     mixed_duration = audio_engine.probe_duration(audio_dir / "audio/mix.wav")
     assert abs(mixed_duration - 2.0) < 0.05, f"SFX metadata extended mix beyond narration: {mixed_duration}"
-    results.append({"id": "REG-07", "name": "Audio mixer clamps longer SFX metadata/tails to narration duration", "status": "PASS", "detail": {"narration_s": 2.0, "mix_s": mixed_duration}})
+    music_run = subprocess.run(
+        [sys.executable, str(SCRIPTS_DIR / "audio_engine.py"), "--project", str(audio_dir), "--music", str(audio_dir / "audio/music.wav")],
+        check=True, capture_output=True, text=True,
+    )
+    assert json.loads(music_run.stdout)["music_used"] is True, "Explicit music opt-in was ignored"
+    results.append({"id": "REG-07", "name": "Narration duration clamp + stale music is ignored unless explicitly approved", "status": "PASS", "detail": {"narration_s": 2.0, "mix_s": mixed_duration, "explicit_music_opt_in": True}})
     try:
         audio_engine.make_sfx_track([{"t": 0.2, "type": "whoosh", "gain": float("nan")}], 2.0, audio_dir / "audio/invalid_sfx.wav")
         raise AssertionError("Non-finite SFX gain must be rejected")
