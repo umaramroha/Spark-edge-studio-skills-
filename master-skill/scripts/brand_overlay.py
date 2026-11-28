@@ -84,11 +84,12 @@ def apply_branding(project: Path, input_video: Path, output_video: Path, config_
         height = int(watermark.get("height", 96))
         opacity = float(watermark.get("opacity", 0.78))
         margin = int(watermark.get("margin", 48))
-        if height < 16 or height > base["height"] // 2 or not 0.0 <= opacity <= 1.0 or margin < 0:
+        if height < 16 or height > base["height"] // 2 or not 0.0 <= opacity <= 1.0 or margin < 0 or margin >= base["width"] // 2:
             raise ValueError("Invalid watermark height/opacity/margin")
         x, y = position_expr(str(watermark.get("position", "bottom-right")), margin)
         cmd.extend(["-loop", "1", "-i", str(source)])
-        graph.append(f"[{next_input}:v]format=rgba,scale=-2:{height},colorchannelmixer=aa={opacity:.3f}[watermark]")
+        max_width = max(1, base["width"] - 2 * margin)
+        graph.append(f"[{next_input}:v]format=rgba,scale={max_width}:{height}:force_original_aspect_ratio=decrease,colorchannelmixer=aa={opacity:.3f}[watermark]")
         out = "brandv0"
         graph.append(f"[{previous}][watermark]overlay=x={x}:y={y}:eof_action=pass:shortest=0[{out}]")
         previous = out
@@ -108,12 +109,13 @@ def apply_branding(project: Path, input_video: Path, output_video: Path, config_
         margin = int(animation.get("margin", 0))
         if start < 0 or end <= start or end > base["duration"] + 0.05:
             raise ValueError(f"Brand animation {animation_index} start/end must fit within the base video")
-        if height < 16 or height > base["height"] or margin < 0:
+        if height < 16 or height > base["height"] or margin < 0 or margin >= base["width"] // 2:
             raise ValueError(f"Invalid brand animation {animation_index} height/margin")
         x, y = position_expr(str(animation.get("position", "center")), margin)
         cmd.extend(["-stream_loop", "-1", "-i", str(source)])
         animation_label = f"brandanim{animation_index}"
-        graph.append(f"[{next_input}:v]setpts=PTS-STARTPTS,scale=-2:{height},format=rgba[{animation_label}]")
+        max_width = max(1, base["width"] - 2 * margin)
+        graph.append(f"[{next_input}:v]setpts=PTS-STARTPTS,scale={max_width}:{height}:force_original_aspect_ratio=decrease,format=rgba[{animation_label}]")
         out = f"brandv{next_input}"
         graph.append(f"[{previous}][{animation_label}]overlay=x={x}:y={y}:eof_action=pass:shortest=0:enable='between(t,{start:.3f},{end:.3f})'[{out}]")
         previous = out
