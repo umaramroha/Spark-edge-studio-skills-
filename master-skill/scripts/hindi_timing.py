@@ -5,7 +5,7 @@ Reads <project>/script.json (lines[{text,caps}], one line = one cut) and the REA
 writes data/narration.wav, data/lines.json, data/words.json in the format the character styles expect.
 Video length = audio length (never trimmed). Cuts snap to real pauses; commas/full stops/dandas anchor word times to pauses.
 NOTE: Word-level timestamps produced here are ESTIMATED (pause-anchored + character-weighted), NOT exact forced alignment."""
-import argparse, json, re, subprocess, sys
+import argparse, json, math, re, subprocess, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -31,6 +31,34 @@ def word_weight(w: str) -> float:
     return max(1.0, eff_len) + 2.0 + punct_bonus
 
 
+
+def parse_cut_times(raw: str | None, cut_indices: list[int], speech_start: float, speech_end: float) -> dict[int, float]:
+    """Validate user-supplied line-cut anchors; accept N-1 cuts or N values including line 1."""
+    if not raw:
+        return {}
+    try:
+        values = [float(part.strip()) for part in raw.split(",") if part.strip()]
+    except ValueError as exc:
+        raise ValueError("--cuts must be comma-separated numeric seconds") from exc
+    if len(values) == len(cut_indices) + 1:
+        first = values.pop(0)
+        if not math.isfinite(first) or abs(first - speech_start) > 0.75:
+            raise ValueError(f"--cuts first value must match detected speech start ({speech_start:.3f}s)")
+    elif len(values) != len(cut_indices):
+        raise ValueError(
+            f"--cuts needs {len(cut_indices)} line-boundary values "
+            f"(or {len(cut_indices) + 1} values including the first line start); got {len(values)}"
+        )
+    previous = speech_start
+    for value in values:
+        if not math.isfinite(value) or not speech_start < value < speech_end:
+            raise ValueError(f"--cuts values must be finite and strictly inside speech ({speech_start:.3f}, {speech_end:.3f})")
+        if value <= previous:
+            raise ValueError("--cuts values must be strictly increasing")
+        previous = value
+    return dict(zip(cut_indices, values))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('project')
@@ -44,6 +72,8 @@ def main():
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a.audio, '-ac', '1', '-ar', '24000', str(P / 'data/narration.wav')], check=True)
     D = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', a.audio]))
     st, en = speech_span(a.audio)
+    if not (math.isfinite(D) and D > 0 and math.isfinite(st) and math.isfinite(en) and 0 <= st < en <= D + 0.05):
+        raise ValueError(f"Invalid detected speech/audio duration: duration={D}, speech=({st}, {en})")
     pz = pauses(a.audio)
 
     toks = [(w, i) for i, l in enumerate(S['lines']) for w in l['text'].split() if norm(w)]
@@ -69,12 +99,7 @@ def main():
     anch = {}
     used = set()
     last = st
-    fixed = {}
-    if a.cuts:
-        cs = [float(x) for x in a.cuts.split(',')]
-        cs = cs[-(len(S['lines']) - 1):] if len(cs) >= len(S['lines']) else cs
-        starts = sorted(cut)
-        fixed = dict(zip(starts, cs))
+    fixed = parse_cut_times(a.cuts, sorted(cut), st, en)
 
     for k in brk:
         if k in fixed:
