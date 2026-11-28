@@ -104,6 +104,12 @@ def run_all(work_dir: Path) -> dict:
 
     # 4. Main caption pipeline: Devanagari and mixed Hindi/English must shape via RAQM.
     dual = hindi_font_renderer.DualFontRenderer()
+    # A caller-supplied Latin FontPair must be preserved by the mixed renderer.
+    injected_pair = hindi_font_renderer.FontPair(
+        dual.latin.fonts.latin_regular, dual.latin.fonts.latin_bold
+    )
+    injected_dual = hindi_font_renderer.DualFontRenderer(fonts=injected_pair)
+    assert injected_dual.latin.fonts is injected_pair, "DualFontRenderer ignored its injected FontPair"
     assert dual.raqm_available, "Pillow RAQM is required for Devanagari shaping"
     assert dual.dev_regular, "Noto Sans Devanagari must be installed for the integration test"
     dev_img = Image.new("RGBA", (900, 420), (12, 16, 22, 255))
