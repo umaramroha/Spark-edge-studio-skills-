@@ -30,7 +30,8 @@ These scripts are copied from the existing user-supplied SparkEdge Studio Dropbo
 - Do not install packages or download assets without user approval.
 - Do not claim a test passed unless it was actually executed in the target runtime.
 - The production caption renderer supports Devanagari and mixed Hindi/English through Pillow RAQM + Noto Sans Devanagari. The regression suite exercises this main path; run `python3 scripts/test_hindi_render.py` and visually inspect its diagnostic frame before production delivery.
-- Keep the original narration duration intact; SFX metadata and tails are clamped to measured narration duration. Timing estimates must not be described as exact word alignment.
+- Keep the original narration duration intact; SFX metadata and tails are clamped to measured narration duration. Non-finite or out-of-range SFX cue values are rejected before mixing.
+- `hindi_timing.py` supports optional `--cuts "2.4,5.8"` line-boundary anchors. Values must be finite, strictly increasing and inside detected speech; automatic pause anchors cannot cross a later locked cut. Word-level timings remain pause-anchored estimates, not forced alignment.
 
 
 ## Moving video overlays
