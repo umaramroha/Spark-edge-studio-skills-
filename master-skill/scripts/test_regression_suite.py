@@ -28,6 +28,7 @@ import audio_engine
 import hindi_font_renderer
 import music_bed
 import word_timing
+import verify_brand_assets
 
 TEST_CASES = {
     "Test A": "Tera mood kharab nahi hai. Tere sharir ke andar ek chhota system kaam kar raha hai.",
@@ -439,6 +440,39 @@ def run_all(work_dir: Path) -> dict:
     assert brand_result["status"] == "ok" and brand_result["animation_count"] == 2 and branded.is_file()
     assert brand_result["audio_codec"] == "aac" and abs(brand_result["duration_seconds"] - dur) < 0.12
     results.append({"id": "SYNTHETIC-BRANDING-OVERLAY", "name": "Synthetic watermark + approved MP4 animation overlay; audio/duration preserved", "status": "PASS", "detail": brand_result})
+
+    # 13. Dropbox content-hash verification for staged brand assets.
+    verify_root = work_dir / "brand_asset_verification"
+    (verify_root / "logo").mkdir(parents=True, exist_ok=True)
+    staged_logo = verify_root / "logo/master.png"
+    staged_bytes = b"asset-test-0001"
+    staged_logo.write_bytes(staged_bytes)
+    test_manifest = work_dir / "brand_asset_test_manifest.json"
+    test_manifest.write_text(json.dumps({
+        "assets": [{
+            "file": "logo/master.png",
+            "expected_size": len(staged_bytes),
+            "dropbox_content_hash": verify_brand_assets.dropbox_content_hash(staged_logo),
+            "role": "test_logo",
+        }]
+    }), encoding="utf-8")
+    verified_report = verify_brand_assets.verify_assets(test_manifest, verify_root)
+    assert verified_report["counts"]["VERIFIED"] == 1
+    staged_logo.write_bytes(b"asset-test-0002")
+    mismatch_report = verify_brand_assets.verify_assets(test_manifest, verify_root)
+    assert mismatch_report["counts"]["HASH_MISMATCH"] == 1
+    test_manifest.write_text(json.dumps({
+        "assets": [{
+            "file": "../outside.png", "expected_size": 1,
+            "dropbox_content_hash": "0" * 64,
+        }]
+    }), encoding="utf-8")
+    try:
+        verify_brand_assets.verify_assets(test_manifest, verify_root)
+        raise AssertionError("Brand asset path traversal must be rejected")
+    except ValueError as exc:
+        assert "relative path" in str(exc).lower() or "escapes" in str(exc).lower()
+    results.append({"id": "REG-BRAND-ASSET-HASH", "name": "Dropbox block-hash verification, tamper detection and path safety", "status": "PASS"})
 
     _, peak_mem = tracemalloc.get_traced_memory()
     tracemalloc.stop()
