@@ -10,14 +10,16 @@ Last verified: 2026-11-28
 
 ## GitHub source staging
 
-- `source-packages/faceless-shorts/`: 90 text/source files imported and verified.
+- `source-packages/faceless-shorts/`: 98 text/source files imported and verified.
   - Main Skill and README; all six STYLE.md guides.
   - Shared setup/voice/word scripts.
   - Deep Dive example renderer, timing/caption modules and capture/mix tools.
   - Stick Story example renderer modules, timing/captions, sheet and shot layout.
   - Tall Tale shot layout, renderer core (props, toon, world, engine), timing/captions, scene entry points and narration data (lines, words, cues).
   - Night File 3D scene modules (shots, kit, sets3d, engine, captions, timing, sheet, main, human, SDF, board) and cue data.
-  - Inside Out scene modules (shots, kit, timing, captions, main), script and narration data (lines, words, cues).
+  - Inside Out scene modules (shots, kit, timing, captions, main), script and narration data (lines, words, cues), capture/mix workflow.
+  - Paper Atlas scene modules (shots, kit, timing, sheet, main, captions), script, narration data and capture/mix workflow.
+  - Night File word/narration text data.
   - Paper Atlas scene modules (shots, kit, timing, sheet, main, captions) and narration data (lines, words, cues).
   - Deep Dive narration data (lines, words, cues).
   - Stick Story narration data, script, capture and mix workflow files.
@@ -29,7 +31,7 @@ Last verified: 2026-11-28
   - Plugin manifests, test and GitHub workflow.
   - MIT license retained.
 
-Total staged source files: 135 (90 Faceless Shorts + 45 Cinematic Skill), excluding this status report.
+Total staged source files: 143 (98 Faceless Shorts + 45 Cinematic Skill), excluding this status report.
 
 ## Not yet imported
 
