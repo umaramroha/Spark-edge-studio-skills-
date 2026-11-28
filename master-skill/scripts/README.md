@@ -10,7 +10,7 @@ These scripts are copied from the existing user-supplied SparkEdge Studio Dropbo
 | `audio_engine.py` | Generates procedural SFX and mixes narration, effects and optional music |
 | `audio_pauses.py` | Offline pause detection support |
 | `music_bed.py` | Generates an original procedural background music bed |
-| `hindi_font_renderer.py` | Hindi/Devanagari font discovery and rendering support |
+| `hindi_font_renderer.py` | Latin and mixed Devanagari/English caption rendering; Hindi requires Noto Sans Devanagari + Pillow RAQM |
 | `test_hindi_render.py` | Hindi glyph-shaping diagnostic render test |
 | `test_regression_suite.py` | Regression checks for the cinematic/Hindi workflow |
 | `cinematic_captions.py` | Cinematic caption layout/rendering support |
@@ -29,8 +29,8 @@ These scripts are copied from the existing user-supplied SparkEdge Studio Dropbo
 - Check the current Gemini runtime and installed dependencies before selecting an engine.
 - Do not install packages or download assets without user approval.
 - Do not claim a test passed unless it was actually executed in the target runtime.
-- For Devanagari output, run `python3 scripts/test_hindi_render.py` and visually inspect its diagnostic frame before a full render.
-- Keep the original narration duration intact; timing estimates must not be described as exact word alignment.
+- The production caption renderer supports Devanagari and mixed Hindi/English through Pillow RAQM + Noto Sans Devanagari. The regression suite exercises this main path; run `python3 scripts/test_hindi_render.py` and visually inspect its diagnostic frame before production delivery.
+- Keep the original narration duration intact; SFX metadata and tails are clamped to measured narration duration. Timing estimates must not be described as exact word alignment.
 
 
 ## Moving video overlays
