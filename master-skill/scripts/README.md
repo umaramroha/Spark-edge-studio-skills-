@@ -1,6 +1,6 @@
 # SparkEdge Studio — Preserved Workflow Scripts
 
-These scripts are copied from the existing user-supplied SparkEdge Studio Dropbox project. They are retained as supporting modules for the Master Skill; the rendering workflow has not been replaced.
+These scripts are copied from the existing user-supplied SparkEdge Studio Dropbox project. They are retained as supporting modules for the Master Skill; the rendering workflow has not been replaced. For the full project layout, execution order, commands and QA gate, see [`../PRODUCTION_WORKFLOW.md`](../PRODUCTION_WORKFLOW.md).
 
 ## Included modules
 
