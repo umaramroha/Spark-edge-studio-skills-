@@ -136,7 +136,7 @@ def run_all(work_dir: Path) -> dict:
     assert hindi_timing.word_weight("हेलो,") > hindi_timing.word_weight("हेलो")
     assert hindi_timing.parse_cut_times("1.0,2.0", [2, 5], 0.4, 3.0) == {2: 1.0, 5: 2.0}
     assert hindi_timing.parse_cut_times("0.4,1.0,2.0", [2, 5], 0.4, 3.0) == {2: 1.0, 5: 2.0}
-    for bad_cuts in ("nan,2.0", "2.0,1.0", "-1,2.0", "1.0"):
+    for bad_cuts in ("nan,2.0", "2.0,1.0", "-1,2.0", "1.0", "1.0,,2.0"):
         try:
             hindi_timing.parse_cut_times(bad_cuts, [2, 5], 0.4, 3.0)
             raise AssertionError(f"Invalid --cuts accepted: {bad_cuts}")
