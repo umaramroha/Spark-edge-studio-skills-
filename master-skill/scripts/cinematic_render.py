@@ -92,6 +92,67 @@ def probe_mp4_streams(path: Path) -> Dict[str, Any]:
     }
 
 
+def load_video_clips(project: Path, audio_duration: float) -> List[Dict[str, Any]]:
+    """Load and validate optional moving footage from project/media_clips.json."""
+    manifest = project / "media_clips.json"
+    if not manifest.is_file():
+        return []
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    entries = data.get("clips", [])
+    if not isinstance(entries, list):
+        raise ValueError("media_clips.json: 'clips' must be a list")
+    clips: List[Dict[str, Any]] = []
+    for i, item in enumerate(entries):
+        if not isinstance(item, dict) or not item.get("file"):
+            raise ValueError(f"media_clips.json: clip {i} must contain a file")
+        src = Path(str(item["file"]))
+        if not src.is_absolute():
+            src = project / src
+        if not src.is_file():
+            raise FileNotFoundError(f"Video clip not found: {src}")
+        start = float(item.get("start", 0.0))
+        end = float(item.get("end", 0.0))
+        source_start = float(item.get("source_start", 0.0))
+        if start < 0 or end <= start or end > audio_duration + 0.05 or source_start < 0:
+            raise ValueError(f"Invalid timeline/source range for clip {i}: {item}")
+        meta = json.loads(subprocess.check_output([
+            "ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,duration,width,height",
+            "-of", "json", str(src)
+        ], text=True))
+        video_streams = [x for x in meta.get("streams", []) if x.get("codec_type") == "video"]
+        if not video_streams:
+            raise ValueError(f"No video stream in clip: {src}")
+        source_duration = float(video_streams[0].get("duration") or meta.get("format", {}).get("duration") or 0)
+        wanted = end - start
+        if source_duration and source_start >= source_duration:
+            raise ValueError(f"source_start exceeds clip duration: {src}")
+        clips.append({"path": src, "start": start, "end": end, "source_start": source_start,
+                      "duration": min(wanted, max(0.0, source_duration - source_start)) if source_duration else wanted})
+    return clips
+
+def build_clip_filter(clips: List[Dict[str, Any]], width: int, height: int, fps: int) -> str:
+    """Build a safe FFmpeg overlay graph; supplied clip audio is deliberately ignored."""
+    graph = ["[0:v]format=rgba[base0]"]
+    previous = "base0"
+    for i, clip in enumerate(clips):
+        input_index = i + 2  # input 0 is generated frames; input 1 is narration
+        start = clip["start"]
+        duration = clip["duration"]
+        if duration <= 0:
+            continue
+        end = start + duration
+        graph.append(
+            f"[{input_index}:v:0]trim=start={clip['source_start']:.6f}:duration={duration:.6f},"
+            f"setpts=PTS-STARTPTS+{start:.6f}/TB,fps={fps},"
+            f"scale={width}:{height}:force_original_aspect_ratio=increase,"
+            f"crop={width}:{height},setsar=1,format=rgba[clip{i}]"
+        )
+        out = f"vout{i}"
+        graph.append(f"[{previous}][clip{i}]overlay=0:0:eof_action=pass:shortest=0:enable='between(t,{start:.6f},{end:.6f})'[{out}]")
+        previous = out
+    graph.append(f"[{previous}]format=yuv420p[vout]")
+    return ";".join(graph)
+
 def make_vignette_backdrop(w: int, h: int, look_cfg: Dict[str, Any]) -> np.ndarray:
     """Create a static RGBA cinematic backdrop with radial glow + vignette + subtle grain."""
     bg = np.array(look_cfg["bg"], dtype=np.float32)
@@ -200,6 +261,7 @@ def render_project(
 ) -> Dict[str, Any]:
     src_sr, src_samples, audio_dur = probe_decoded_audio(audio_path)
     scenes, chunks, _ = load_project_inputs(project, style, audio_dur)
+    video_clips = load_video_clips(project, audio_dur)
 
     if srt_out:
         write_srt(chunks, audio_dur, srt_out)
@@ -229,12 +291,19 @@ def render_project(
         ffmpeg_bin, "-y", "-v", "error",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}", "-r", str(fps), "-i", "-",
         "-i", str(audio_path),
-        "-map", "0:v", "-map", "1:a",
+    ]
+    for clip in video_clips:
+        cmd.extend(["-i", str(clip["path"])])
+    if video_clips:
+        cmd.extend(["-filter_complex", build_clip_filter(video_clips, width, height, fps), "-map", "[vout]", "-map", "1:a"])
+    else:
+        cmd.extend(["-map", "0:v", "-map", "1:a"])
+    cmd.extend([
         "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-threads", "2", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k",
         "-movflags", "+faststart",
         str(tmp_out),
-    ]
+    ])
 
     t_start = time.time()
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
