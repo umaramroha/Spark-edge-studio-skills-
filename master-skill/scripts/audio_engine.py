@@ -160,8 +160,9 @@ def main():
     inputs = ["-i", str(voice), "-i", str(sfx)]
     graph = "[0:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{:.6f},asplit=2[v][vk];[1:a]volume={}dB[s];".format(duration, a.sfx_db)
     labels = ["[v]", "[s]"]
-    music = Path(a.music).resolve() if a.music else (project / "audio/music.wav")
-    if music.is_file():
+    # Music is opt-in: never pick up a stale project/audio/music.wav implicitly.
+    music = Path(a.music).resolve() if a.music else None
+    if music is not None and music.is_file():
         inputs += ["-i", str(music)]
         graph += f"[2:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{duration:.6f},apad,volume={a.music_db}dB[m];[m][vk]sidechaincompress=threshold=0.025:ratio=4:attack=35:release=550[md];"
         labels.append("[md]")
@@ -171,7 +172,7 @@ def main():
     run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", graph, "-map", "[out]", "-t", f"{duration:.6f}", "-c:a", "pcm_s16le", str(out)])
     actual = probe_duration(out)
     if actual + .05 < voice_dur: raise RuntimeError(f"Output shorter than narration ({actual:.3f}s < {voice_dur:.3f}s)")
-    print(json.dumps({"status":"ok", "duration_seconds":round(actual,3), "narration_seconds":round(voice_dur,3), "sfx_count":len(cues), "music_used":music.is_file(), "output":str(out)}, indent=2))
+    print(json.dumps({"status":"ok", "duration_seconds":round(actual,3), "narration_seconds":round(voice_dur,3), "sfx_count":len(cues), "music_used":bool(music is not None and music.is_file()), "output":str(out)}, indent=2))
 
 if __name__ == "__main__":
     try: main()
