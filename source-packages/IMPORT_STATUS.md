@@ -10,12 +10,12 @@ Last verified: 2026-11-28
 
 ## GitHub source staging
 
-- `source-packages/faceless-shorts/`: 39 text/source files imported and verified.
+- `source-packages/faceless-shorts/`: 48 text/source files imported and verified.
   - Main Skill and README; all six STYLE.md guides.
   - Shared setup/voice/word scripts.
   - Deep Dive example renderer, timing/caption modules and capture/mix tools.
   - Stick Story example renderer modules, timing/captions, sheet and shot layout.
-  - Tall Tale shot layout.
+  - Tall Tale shot layout, renderer core (props, toon, world, engine), timing/captions, scene entry points and narration data (lines, words, cues).
 - `source-packages/cinematic-skill/`: 45 text/source files imported and verified.
   - Main Skill, README, prompt, changelog, requirements and install script.
   - Six reference documents.
@@ -23,6 +23,8 @@ Last verified: 2026-11-28
   - Template and Wright Flyer example project text files.
   - Plugin manifests, test and GitHub workflow.
   - MIT license retained.
+
+Total staged source files: 93 (48 Faceless Shorts + 45 Cinematic Skill), excluding this status report.
 
 ## Not yet imported
 
@@ -39,7 +41,7 @@ The GitHub staging folders are **not byte-for-byte copies** of the extracted Dro
 
 ## Next
 
-1. Import remaining source/binary assets only through a verified safe transfer path.
+1. Import remaining per-style source/data files and assets only through a verified safe transfer path.
 2. Audit remaining per-style engines for dependencies, execution assumptions, aspect ratio, rights/licensing and audio timing.
 3. Integrate only compatible directing and production features into `master-skill/SKILL.md`; do not replace its working foundation.
 4. Run controlled tests before marking any imported renderer as available.
