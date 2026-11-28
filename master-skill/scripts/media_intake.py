@@ -73,6 +73,26 @@ def sample_times(duration: float, count: int) -> list[float]:
 
 def extract_frame(source: Path, timestamp: float, output: Path) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
+    if source.suffix.lower() == ".gif":
+        # Seek animated GIFs by decoded frame timing; ffmpeg input seeking near the
+        # final GIF frame can return EOF even when the timestamp is valid.
+        with Image.open(source) as gif:
+            elapsed = 0.0
+            chosen = 0
+            for frame_index in range(int(getattr(gif, "n_frames", 1))):
+                gif.seek(frame_index)
+                frame_duration = max(1, int(gif.info.get("duration", 100) or 100)) / 1000.0
+                chosen = frame_index
+                if timestamp < elapsed + frame_duration:
+                    break
+                elapsed += frame_duration
+            gif.seek(chosen)
+            frame = gif.convert("RGB")
+            frame.thumbnail((320, 180), Image.Resampling.LANCZOS)
+            canvas = Image.new("RGB", (320, 180), (0, 0, 0))
+            canvas.paste(frame, ((320 - frame.width) // 2, (180 - frame.height) // 2))
+            canvas.save(output, quality=88)
+        return
     subprocess.run([
         "ffmpeg", "-y", "-v", "error", "-ss", f"{timestamp:.3f}",
         "-i", str(source), "-frames:v", "1",
