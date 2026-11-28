@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "source": "Dropbox originals verified by metadata/download-link response on 2026-11-28",
+  "source": "User-supplied SPARKEDGE_BRANDING_ASSETS_v1.zip, extracted and checked against the six Dropbox block-based content hashes and byte sizes on 2026-11-29",
   "branding_root": "PROJECT/branding",
-  "note": "This manifest verifies only the six original static PNG files from the supplied ZIP against Dropbox content hashes. The four current approved motion assets are stored separately in master-skill/assets/branding/ and are tracked by GitHub; do not add superseded or rejected drafts here.",
+  "note": "All six static PNG source files have been independently verified against the expected byte sizes and Dropbox block-based content hashes. This manifest describes those source originals only; they are not yet present in the GitHub repository. The four current approved motion assets are stored under assets/branding/ and probed by scripts/verify_brand_media.py.",
   "assets": [
     {
       "file": "logo/SPARKEDGE_MASTER_ORIGINAL.png",
