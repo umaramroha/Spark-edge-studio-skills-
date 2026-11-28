@@ -35,9 +35,9 @@ def main() -> int:
         root = Path(tmp)
         intro, main, outro = root / "intro.mp4", root / "main.mp4", root / "outro.mp4"
         output = root / "final.mp4"
-        make_video(intro, 0.5, audio=False)
+        make_video(intro, 0.5, audio=True)
         make_video(main, 1.0, audio=True)
-        make_video(outro, 0.5, audio=False)
+        make_video(outro, 0.5, audio=True)
         result = run([sys.executable, str(SCRIPT), "--input", str(main), "--intro", str(intro),
                       "--outro", str(outro), "--out", str(output), "--width", "90", "--height", "160", "--fps", "15"])
         if result.returncode:
@@ -51,6 +51,18 @@ def main() -> int:
                                 "-of", "json", str(output)]).stdout)
         if not any(s.get("codec_type") == "audio" for s in probe["streams"]):
             raise AssertionError("Assembled output lost the main audio stream")
+        if any(item["audio_used"] for item in report["segments"] if item["role"] != "main"):
+            raise AssertionError("Bumper audio should be disabled by default")
+
+        with_audio_output = root / "final_with_bumper_audio.mp4"
+        with_audio = run([sys.executable, str(SCRIPT), "--input", str(main), "--intro", str(intro),
+                          "--outro", str(outro), "--out", str(with_audio_output),
+                          "--include-bumper-audio", "--width", "90", "--height", "160", "--fps", "15"])
+        if with_audio.returncode:
+            raise AssertionError(f"Explicit bumper-audio assembly failed: {with_audio.stderr}\\n{with_audio.stdout}")
+        audio_report = json.loads(with_audio.stdout)
+        if not all(item["audio_used"] for item in audio_report["segments"]):
+            raise AssertionError("Explicit bumper-audio option did not include all available bumper audio")
 
         square = root / "square.mp4"
         make_video(square, 0.5, audio=False, size="160x160")
@@ -58,7 +70,7 @@ def main() -> int:
                         "--out", str(root / "bad.mp4"), "--width", "90", "--height", "160", "--fps", "15"])
         if rejected.returncode == 0:
             raise AssertionError("Square asset was incorrectly accepted as a 9:16 Shorts bumper")
-    print("PASS: intro/main/outro assembly, narration audio retention, and square-bumper rejection")
+    print("PASS: bumper assembly, narration retention, default-silent and opt-in bumper audio, and square-bumper rejection")
     return 0
 
 
