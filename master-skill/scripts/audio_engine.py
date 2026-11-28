@@ -92,15 +92,29 @@ def make_sfx(kind, dur, seed):
 
 
 def make_sfx_track(cues, duration, out):
+    if not math.isfinite(duration) or duration <= 0:
+        raise ValueError(f"Invalid SFX track duration: {duration!r}")
     n = int(math.ceil(duration * SR)); mix = np.zeros((n, 2), dtype=np.float64)
     for idx, cue in enumerate(cues):
-        at = float(cue.get("t", 0)); typ = str(cue.get("type", ""))
-        if not math.isfinite(at) or at < 0 or at >= duration: continue
-        dur = float(cue.get("dur", .55)); x = make_sfx(typ, dur, 1700 + idx)
+        if not isinstance(cue, dict):
+            raise ValueError(f"SFX cue {idx} must be an object")
+        try:
+            at = float(cue.get("t", 0))
+            dur = float(cue.get("dur", .55))
+            gain = float(cue.get("gain", .35))
+            pan = float(cue.get("pan", 0))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"SFX cue {idx} has an invalid numeric field: {cue}") from exc
+        if not all(math.isfinite(value) for value in (at, dur, gain, pan)):
+            raise ValueError(f"SFX cue {idx} contains a non-finite numeric field: {cue}")
+        if dur <= 0 or gain < 0 or gain > 4 or not -1 <= pan <= 1:
+            raise ValueError(f"SFX cue {idx} has out-of-range duration/gain/pan: {cue}")
+        typ = str(cue.get("type", ""))
+        if at < 0 or at >= duration: continue
+        x = make_sfx(typ, dur, 1700 + idx)
         start = int(at * SR); length = min(len(x), n-start)
         if length <= 0: continue
-        x = x[:length] * float(cue.get("gain", .35))
-        pan = float(np.clip(cue.get("pan", 0), -1, 1))
+        x = x[:length] * gain
         mix[start:start+length, 0] += x * math.sqrt((1-pan)/2)*math.sqrt(2)
         mix[start:start+length, 1] += x * math.sqrt((1+pan)/2)*math.sqrt(2)
     peak = float(np.max(np.abs(mix))) if mix.size else 0
