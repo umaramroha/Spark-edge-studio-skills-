@@ -35,11 +35,11 @@ Before rendering, verify the active Gemini environment rather than relying on hi
 python3 --version
 ffmpeg -version
 ffprobe -version
-python3 -c "import PIL, numpy, scipy; print('Pillow', PIL.__version__, 'NumPy', numpy.__version__, 'SciPy', scipy.__version__)"
+python3 -c "import PIL, numpy, scipy, fontTools; from PIL import features; print('Pillow', PIL.__version__, 'RAQM', features.check_feature('raqm'), 'NumPy', numpy.__version__, 'SciPy', scipy.__version__, 'fontTools', fontTools.__version__)"
 fc-match "Noto Sans Devanagari"
 ```
 
-Check Pillow RAQM and font coverage using the existing Hindi renderer/test. Do not install packages or download files without approval. If a required dependency is absent, use a verified fallback or report the blocker.
+The production caption path uses Noto Sans Devanagari with Pillow RAQM for Hindi and mixed Hindi/English, plus Noto Sans for Latin runs. RAQM and a matching Devanagari font are mandatory for Devanagari output; Latin-only output can continue without them. The regression suite exercises the actual main caption renderer. Do not install packages or download files without approval; if a required Hindi dependency is absent, stop the Devanagari render and report the blocker.
 
 ## 3. Intake and scene planning
 
@@ -72,7 +72,7 @@ python3 scripts/audio_engine.py --project PROJECT
 
 ## 5. Render with the existing SparkEdge renderer
 
-Run the Hindi shaping diagnostic before a full Devanagari-caption render and inspect its generated frame:
+The main renderer now shapes Devanagari and mixed Hindi/English through RAQM. Run the diagnostic as an environment/visual check (the automated regression suite also exercises the main caption pipeline):
 
 ```bash
 python3 scripts/test_hindi_render.py
@@ -118,4 +118,4 @@ Run the complete synthetic regression suite after code changes:
 python3 scripts/test_regression_suite.py
 ```
 
-A GitHub Actions pass validates the repository's automated test environment, not the user's current Gemini runtime. The moving-video renderer and branding overlay still require an actual short end-to-end Gemini runtime test. Dropbox-supplied animation binaries require visual inspection before assigning production roles. The active multimodal model chooses scenes from inspected contact sheets; the helper scripts do not provide semantic video understanding. Subject tracking is not implemented.
+The regression suite covers the production Devanagari/mixed caption path, punctuation timing, audio-duration clamping and invalid media-clip ranges. A GitHub Actions pass validates the repository's automated test environment, not the user's current Gemini runtime. The moving-video renderer and branding overlay still require an actual short end-to-end Gemini runtime test. Dropbox-supplied animation binaries require visual inspection before assigning production roles. The active multimodal model chooses scenes from inspected contact sheets; the helper scripts do not provide semantic video understanding. Subject tracking is not implemented.
