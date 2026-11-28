@@ -136,7 +136,7 @@ def build_clip_filter(clips: List[Dict[str, Any]], width: int, height: int, fps:
     graph = ["[0:v]format=rgba[base0]"]
     previous = "base0"
     for i, clip in enumerate(clips):
-        input_index = i + 2  # input 0 is generated frames; input 1 is narration
+        input_index = i + 3  # input 0 is generated frames; 1 narration; 2 caption overlay
         start = clip["start"]
         duration = clip["duration"]
         if duration <= 0:
@@ -301,7 +301,6 @@ def render_project(
         cmd.extend(["-i", str(clip["path"])])
     if video_clips:
         graph = build_clip_filter(video_clips, width, height, fps)
-        graph = graph.replace("[2:v]", "[2:v]", 1) if False else graph
         graph = graph.replace("[vout]", "[clipsout]")
         graph += ";[2:v]format=rgba[captions];[clipsout][captions]overlay=0:0:eof_action=pass:shortest=1,format=yuv420p[vout]"
         cmd.extend(["-filter_complex", graph, "-map", "[vout]", "-map", "1:a"])
