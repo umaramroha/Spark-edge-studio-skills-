@@ -209,7 +209,7 @@ Before delivery:
 - verify scene-to-narration relevance and continuity;
 - inspect Hindi conjuncts/matras and Roman Hinglish spelling;
 - check safe margins, readable type, no clipped props or faces;
-- check original logo integrity and watermark opacity;
+- check new brand master logo integrity and watermark opacity;
 - check black/frozen frames, frame rate, resolution and full narration duration;
 - check audio peaks/clipping and voice intelligibility;
 - verify output file exists and is playable with `ffprobe`.
