@@ -252,16 +252,29 @@ def run_all(work_dir: Path) -> dict:
     gif_frames = [Image.new("RGB", (160, 120), (30 + i * 60, 70, 140)) for i in range(3)]
     gif_frames[0].save(clip_dir / "synthetic_animation.gif", save_all=True, append_images=gif_frames[1:], duration=300, loop=0, disposal=2)
     Image.new("RGB", (300, 200), (120, 80, 40)).save(clip_dir / "reference_still.png")
+    # Tall images must remain fully visible in thumbnails; top and bottom markers
+    # catch accidental center-cropping during the intake/contact-sheet stage.
+    tall = Image.new("RGB", (100, 200), (80, 80, 80))
+    ImageDraw.Draw(tall).rectangle([0, 0, 99, 19], fill=(240, 20, 20))
+    ImageDraw.Draw(tall).rectangle([0, 180, 99, 199], fill=(20, 40, 240))
+    tall.save(clip_dir / "tall_reference.png")
+    (clip_dir / "unsupported_notes.txt").write_text("not a media asset", encoding="utf-8")
     subprocess.run([
         sys.executable, str(SCRIPTS_DIR / "media_intake.py"),
         "--project", str(rp), "--input", "media", "--sample-count", "3",
     ], check=True)
     inventory = json.loads((rp / "media_intake/media_inventory.json").read_text(encoding="utf-8"))
-    assert inventory["file_count"] == 3 and inventory["usable_count"] == 3, json.dumps(inventory, indent=2)
+    assert inventory["file_count"] == 4 and inventory["usable_count"] == 4, json.dumps(inventory, indent=2)
+    assert inventory["error_count"] == 0 and inventory["ignored_count"] == 1
+    assert inventory["ignored_files"][0]["file"].endswith("unsupported_notes.txt")
     video_records = [record for record in inventory["files"] if record["kind"] == "video"]
     image_records = [record for record in inventory["files"] if record["kind"] == "image"]
     assert len(video_records) == 2 and all(len(record["sample_frames"]) == 3 for record in video_records)
-    assert len(image_records) == 1 and (rp / image_records[0]["thumbnail"]).is_file()
+    assert len(image_records) == 2 and all((rp / record["thumbnail"]).is_file() for record in image_records)
+    tall_record = next(record for record in image_records if record["file"].endswith("tall_reference.png"))
+    with Image.open(rp / tall_record["thumbnail"]) as thumb:
+        assert thumb.getpixel((160, 2))[0] > 180, "Top of tall image was cropped"
+        assert thumb.getpixel((160, 177))[2] > 180, "Bottom of tall image was cropped"
     assert (rp / inventory["contact_sheet"]).is_file()
     (rp / "media_clips.json").write_text(json.dumps({
         "clips": [{
