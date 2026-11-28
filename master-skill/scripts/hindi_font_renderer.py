@@ -206,6 +206,12 @@ class DualFontRenderer:
                 width, asc, desc = self.latin.measure_text(draw, run, size, bold)
             else:
                 font = self._font(script, size, bold)
+                missing = check_font_coverage(self.dev_bold if bold else self.dev_regular, run)
+                if missing:
+                    raise ValueError(
+                        f"Devanagari font {Path(self.dev_bold if bold else self.dev_regular).name} "
+                        f"is missing glyph(s) {missing!r} for text {run!r}"
+                    )
                 width = float(draw.textlength(run, font=font, direction="ltr", language="hi"))
                 asc, desc = font.getmetrics()
             total += width
