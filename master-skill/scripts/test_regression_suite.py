@@ -68,7 +68,7 @@ def run_all(work_dir: Path) -> dict:
     ]
     for fn in py_files:
         py_compile.compile(str(SCRIPTS_DIR / fn), doraise=True)
-    results.append({"id": "REG-01", "name": "Syntax py_compile (10 scripts)", "status": "PASS", "detail": f"Compiled {len(py_files)} files"})
+    results.append({"id": "REG-01", "name": "Syntax py_compile (production scripts)", "status": "PASS", "detail": f"Compiled {len(py_files)} files"})
 
     # 2. check_script.py on Tests A, B, C, D + non-ASCII/emoji rejection
     for label, text in TEST_CASES.items():
@@ -123,7 +123,15 @@ def run_all(work_dir: Path) -> dict:
     assert hindi_timing.norm("क्षेत्र।") == "क्षेत्र"
     assert hindi_timing.word_weight("क्षेत्र।") > hindi_timing.word_weight("क्षेत्र")
     assert hindi_timing.word_weight("हेलो,") > hindi_timing.word_weight("हेलो")
-    results.append({"id": "REG-06", "name": "Production Hindi timing preserves Devanagari tokens and danda punctuation", "status": "PASS"})
+    assert hindi_timing.parse_cut_times("1.0,2.0", [2, 5], 0.4, 3.0) == {2: 1.0, 5: 2.0}
+    assert hindi_timing.parse_cut_times("0.4,1.0,2.0", [2, 5], 0.4, 3.0) == {2: 1.0, 5: 2.0}
+    for bad_cuts in ("nan,2.0", "2.0,1.0", "-1,2.0", "1.0"):
+        try:
+            hindi_timing.parse_cut_times(bad_cuts, [2, 5], 0.4, 3.0)
+            raise AssertionError(f"Invalid --cuts accepted: {bad_cuts}")
+        except ValueError:
+            pass
+    results.append({"id": "REG-06", "name": "Production Hindi timing preserves Devanagari tokens, danda punctuation and validates manual cut anchors", "status": "PASS"})
     hindi_project = work_dir / "production_hindi_timing"
     (hindi_project / "audio").mkdir(parents=True, exist_ok=True)
     (hindi_project / "script.json").write_text(json.dumps({
@@ -410,7 +418,7 @@ def run_all(work_dir: Path) -> dict:
     brand_result = brand_overlay.apply_branding(rp, rp / "out/final.mp4", branded, Path("brand_config.json"))
     assert brand_result["status"] == "ok" and brand_result["animation_count"] == 2 and branded.is_file()
     assert brand_result["audio_codec"] == "aac" and abs(brand_result["duration_seconds"] - dur) < 0.12
-    results.append({"id": "E2E-BRANDING-OVERLAY", "name": "Watermark + approved MP4 animation overlay; audio/duration preserved", "status": "PASS", "detail": brand_result})
+    results.append({"id": "SYNTHETIC-BRANDING-OVERLAY", "name": "Synthetic watermark + approved MP4 animation overlay; audio/duration preserved", "status": "PASS", "detail": brand_result})
 
     _, peak_mem = tracemalloc.get_traced_memory()
     tracemalloc.stop()
