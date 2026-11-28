@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Unified offline audio pipeline for SparkEdge Studio.
+"""Unified offline narration + action-SFX pipeline; music is explicit opt-in for SparkEdge Studio.
 
 Orchestrates:
   1. audio_cue_director.py (scene_plan.json -> audio/sfx_cues.json)
-  2. music_bed.py (narration duration + mood with playful/mystery fallback -> audio/music.wav)
-  3. audio_engine.py (narration.wav + sfx_cues.json + music.wav -> audio/sfx.wav + audio/mix.wav)
+  2. audio_engine.py (narration.wav + SFX cues -> audio/sfx.wav + audio/mix.wav)
+  3. music_bed.py only when the user explicitly opts in with --music
 
 Guarantees narration duration is never shortened and reports peak/duration verification.
 """
