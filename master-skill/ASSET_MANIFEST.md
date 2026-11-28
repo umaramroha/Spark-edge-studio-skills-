@@ -60,7 +60,18 @@ Keep source files unchanged. Copy approved binary assets into the final package 
 ## Final verification status (Part 6)
 
 - Latest verified original Skill blob SHA: `d15e1562a4a613961039f4bfe328eb44b5a9a65d` (14,097 characters); unchanged.
-- Latest verified main branch at start of Part 6: `7a45906e383619d22854e418cb5ee14934639f70`.
-- The regression workflow now also runs for Master Skill Markdown and JSON changes, not only script changes, so documentation/configuration edits receive the same checks.
-- A fresh workflow run on the final Part 6 commit is the closing verification gate.
+- The Part 6 closing verification was completed on commit `b4b13cb4825b6d9963015ffdc27d9ce50d6fdf21`; workflow run [46160034060](https://github.com/umaramroha/Spark-edge-studio-skills-/actions/runs/46160034060) passed all steps.
+- The regression workflow runs for Master Skill Markdown/JSON and script changes, so documentation/configuration edits receive automated checks.
 - Outstanding external/runtime work: verified transfer and visual inspection of actual Dropbox PNG/GIF/MP4 binaries; end-to-end execution inside the user's Gemini skill runtime; install/real project render test there. These cannot be truthfully marked complete from GitHub synthetic tests alone.
+
+
+## Follow-up repository audit corrections (2026-11-28)
+
+- Replaced the Latin-only alias in the main caption pipeline with a mixed-script renderer using Noto Sans Devanagari and Pillow RAQM; retained the explicit Latin-only renderer for callers that need it.
+- Promoted Devanagari/mixed-script timing into `scripts/hindi_timing.py` and corrected comma/full-stop/danda punctuation handling.
+- Updated caption word weighting and sentence-stop handling for Devanagari.
+- Clamped SFX/audio mix duration to the measured narration duration; longer cue metadata and SFX tails cannot extend the mix.
+- Added finite-number, timeline and source-media duration validation. Out-of-range selected clips now fail clearly instead of being silently shortened.
+- Added regression coverage for main-pipeline Devanagari/mixed captions, Hindi timing punctuation, audio-duration clamping, and invalid clip ranges. Synthetic render test is explicitly not labelled as Gemini runtime E2E.
+- Updated source package counts (169 staged, 68 not staged), corrected inventory documentation, and added `THIRD_PARTY_NOTICES.md` with the full upstream MIT notice.
+- These changes require a fresh GitHub Actions run on the final follow-up commit. Actual Gemini runtime and Dropbox binary inspection remain external verification gates.
