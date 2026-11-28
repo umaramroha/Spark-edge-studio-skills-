@@ -1,8 +1,8 @@
 # SparkEdge Studio — Asset Manifest
 
-This manifest records the supplied brand files. The master logo is immutable.
+This manifest records the separate branding package created after the original working Skill. The logo was not part of the original Skill; it is a later brand addition. The newly supplied brand master is immutable.
 
-## Approved identity files (Dropbox source: `/sparkedge_branding_v1/`)
+## Newly created brand identity files (Dropbox source: `/sparkedge_branding_v1/`)
 
 - `logo/SPARKEDGE_MASTER_ORIGINAL.png` — master source; 156,704 bytes in Dropbox; preserve byte-for-byte.
 - `logo/SPARKEDGE_MASTER_TRIMMED.png` — supplied trimmed variant; 116,062 bytes.
@@ -24,4 +24,4 @@ Dropbox metadata was re-checked on 2026-11-28 for all six logo/wordmark/watermar
 
 ## Integration rule
 
-Keep source files unchanged. Copy approved binary assets into the final package only after their exact role and integrity are verified. The video-generation Skill must fall back to the original static master logo if an animation is unavailable. Never substitute a newly generated or recolored logo.
+Keep source files unchanged. Copy approved binary assets into the final package only after their exact role and integrity are verified. The video-generation Skill must fall back to the static master logo from this later branding package if an animation is unavailable. Never substitute a newly generated or recolored logo.
