@@ -23,6 +23,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 import check_script
 import cinematic_captions
 import cinematic_render
+import brand_overlay
 import hindi_font_renderer
 import music_bed
 import word_timing
@@ -62,6 +63,7 @@ def run_all(work_dir: Path) -> dict:
         "music_bed.py",
         "audio_pipeline.py",
         "media_intake.py",
+        "brand_overlay.py",
     ]
     for fn in py_files:
         py_compile.compile(str(SCRIPTS_DIR / fn), doraise=True)
@@ -273,6 +275,35 @@ def run_all(work_dir: Path) -> dict:
         str(rp / "out/final.mp4"), str(rp / "out/qa_sheet.png"), "0.6", "2.0", "3.6", "5.2"
     ], check=True)
     results.append({"id": "E2E-ROMAN-HINGLISH-VIDEO-OVERLAY", "name": "1080x1920 @ 30fps Roman Hinglish render with synthetic moving clip", "status": "PASS", "detail": r_res})
+
+    # 10. Optional brand watermark + approved animation overlay; narration audio must remain untouched.
+    brand_dir = rp / "branding"
+    brand_dir.mkdir(parents=True, exist_ok=True)
+    watermark = Image.new("RGBA", (420, 120), (0, 0, 0, 0))
+    ImageDraw.Draw(watermark).rectangle([8, 8, 412, 112], fill=(240, 190, 30, 180))
+    watermark.save(brand_dir / "test_watermark.png")
+    (rp / "brand_config.json").write_text(json.dumps({
+        "watermark": {
+            "file": "branding/test_watermark.png",
+            "height": 72,
+            "opacity": 0.65,
+            "position": "bottom-right",
+            "margin": 48,
+        },
+        "animation": {
+            "file": "media/synthetic_broll.mp4",
+            "start": 4.0,
+            "end": 5.5,
+            "height": 220,
+            "position": "center",
+            "approved": True,
+        },
+    }, indent=2), encoding="utf-8")
+    branded = rp / "out/final_branded.mp4"
+    brand_result = brand_overlay.apply_branding(rp, rp / "out/final.mp4", branded, Path("brand_config.json"))
+    assert brand_result["status"] == "ok" and branded.is_file()
+    assert brand_result["audio_codec"] == "aac" and abs(brand_result["duration_seconds"] - dur) < 0.12
+    results.append({"id": "E2E-BRANDING-OVERLAY", "name": "Watermark + approved MP4 animation overlay; audio/duration preserved", "status": "PASS", "detail": brand_result})
 
     _, peak_mem = tracemalloc.get_traced_memory()
     tracemalloc.stop()
