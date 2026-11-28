@@ -26,4 +26,6 @@ Dropbox metadata was re-checked on 2026-11-28 for all six logo/wordmark/watermar
 
 ## Integration rule
 
+At render time, copy only verified, role-approved assets into the project-local `branding/` folder (or use an already mounted Dropbox folder). Do not assume a Gemini runtime can access the connected Dropbox account directly. If binary assets are unavailable in the runtime, skip branding overlays and render the base video; report the missing filenames instead of creating substitutes.
+
 Keep source files unchanged. Copy approved binary assets into the final package only after their exact role and integrity are verified. The video-generation Skill must fall back to the static master logo from this later branding package if an animation is unavailable. Never substitute a newly generated or recolored logo.
