@@ -183,6 +183,11 @@ def run_all(work_dir: Path) -> dict:
     mixed_duration = audio_engine.probe_duration(audio_dir / "audio/mix.wav")
     assert abs(mixed_duration - 2.0) < 0.05, f"SFX metadata extended mix beyond narration: {mixed_duration}"
     results.append({"id": "REG-07", "name": "Audio mixer clamps longer SFX metadata/tails to narration duration", "status": "PASS", "detail": {"narration_s": 2.0, "mix_s": mixed_duration}})
+    try:
+        audio_engine.make_sfx_track([{"t": 0.2, "type": "whoosh", "gain": float("nan")}], 2.0, audio_dir / "audio/invalid_sfx.wav")
+        raise AssertionError("Non-finite SFX gain must be rejected")
+    except ValueError as exc:
+        assert "non-finite" in str(exc).lower()
 
     # 6. Font negative tests
     with mock.patch.object(hindi_font_renderer, "fc_match_font", return_value=None):
