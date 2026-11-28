@@ -35,7 +35,7 @@ These scripts are copied from the existing user-supplied SparkEdge Studio Dropbo
 
 ## Moving video overlays
 
-`cinematic_render.py` accepts an optional project-local `media_clips.json`. Each clip entry uses `file`, `start`, `end`, and optional `source_start` (all times in seconds). Paths are resolved relative to the project directory. Supplied clip audio is ignored; the narration remains the sole audio master. Video is center-cropped to the render aspect ratio. See the Master Skill's User media intake section for the manifest example and limitations. This implementation is committed but still requires a short end-to-end test in the actual Gemini runtime before production sign-off.
+`cinematic_render.py` accepts an optional project-local `media_clips.json`. Each clip entry uses `file`, `start`, `end`, optional `source_start` (seconds), and optional normalized `focus_x`/`focus_y` (0.0–1.0, default center). Paths are resolved relative to the project directory. Supplied clip audio is ignored; the narration remains the sole audio master. Video is cropped to the render aspect ratio around the selected focal point. See the Master Skill's User media intake section for the manifest example and limitations. This implementation is committed but still requires a short end-to-end test in the actual Gemini runtime before production sign-off.
 
 
 ## User media intake
