@@ -13,7 +13,7 @@ The latest user-approved motion assets are stored in `branding/`:
 | `branding/outro for Shorts.mp4` | Optional closing bumper for vertical Shorts | 9:16 |
 | `branding/Spark edge GIF.gif` | Square animated logo asset | 1:1 |
 
-The aspect ratios and intended roles above follow the user's supplied descriptions. Do not assume unverified codec, frame rate, duration, transparency, or audio properties.
+The aspect ratios and intended roles above follow the user's supplied descriptions. The current files were subsequently probed with FFprobe; see [branding/README.md](branding/README.md) for measured dimensions, durations, codecs, frame rates and audio streams. These metadata checks do not constitute frame-by-frame visual or sound-quality approval.
 
 See [branding/README.md](branding/README.md) for the approved-asset usage rules.
 
