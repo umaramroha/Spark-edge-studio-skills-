@@ -18,6 +18,7 @@ import math
 import subprocess
 import sys
 import time
+import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -287,15 +288,23 @@ def render_project(
         tmp_out.unlink()
 
     # Do NOT pass -t to ffmpeg: video has ceil(audio_dur * fps) frames so full audio is preserved.
+    caption_temp = tempfile.TemporaryDirectory(prefix="sparkedge_caption_layers_") if video_clips else None
+    caption_dir = Path(caption_temp.name) if caption_temp else None
     cmd = [
         ffmpeg_bin, "-y", "-v", "error",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}", "-r", str(fps), "-i", "-",
         "-i", str(audio_path),
     ]
+    if caption_dir is not None:
+        cmd.extend(["-framerate", str(fps), "-i", str(caption_dir / "cap_%06d.png")])
     for clip in video_clips:
         cmd.extend(["-i", str(clip["path"])])
     if video_clips:
-        cmd.extend(["-filter_complex", build_clip_filter(video_clips, width, height, fps), "-map", "[vout]", "-map", "1:a"])
+        graph = build_clip_filter(video_clips, width, height, fps)
+        graph = graph.replace("[2:v]", "[2:v]", 1) if False else graph
+        graph = graph.replace("[vout]", "[clipsout]")
+        graph += ";[2:v]format=rgba[captions];[clipsout][captions]overlay=0:0:eof_action=pass:shortest=1,format=yuv420p[vout]"
+        cmd.extend(["-filter_complex", graph, "-map", "[vout]", "-map", "1:a"])
     else:
         cmd.extend(["-map", "0:v", "-map", "1:a"])
     cmd.extend([
@@ -344,7 +353,16 @@ def render_project(
                         renderer.draw_text(draw, (width / 2, y_mid + li * int(tsize * 1.35)), ln, tsize, fill=(*ink, 240), bold=True, align="center")
 
             cap_layer = captions.render_layer(t)
-            if cap_layer is not None:
+            if video_clips:
+                # Keep captions above full-frame B-roll instead of baking them underneath it.
+                if caption_dir is None:
+                    raise RuntimeError("Caption overlay directory was not initialized")
+                if cap_layer is None:
+                    cap_layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+                elif cap_layer.size != (width, height):
+                    raise RuntimeError(f"Caption layer size mismatch: {cap_layer.size}")
+                cap_layer.save(caption_dir / f"cap_{f_idx:06d}.png")
+            elif cap_layer is not None:
                 base.alpha_composite(cap_layer)
 
             try:
