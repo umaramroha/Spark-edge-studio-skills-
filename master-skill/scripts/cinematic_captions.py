@@ -30,7 +30,7 @@ PAPER_BG = (240, 236, 226)
 
 MAX_WORDS = {"highlighter": 5, "clean": 8, "paper": 7, "redbar": 4}
 _LATIN_WORD_RE = re.compile(r"[^A-Za-z0-9]")
-_END_PUNCT = set(",.?!;:")
+_END_PUNCT = set(",.?!;:।॥؟")
 
 
 def clamp(x: float, a: float = 0.0, b: float = 1.0) -> float:
@@ -47,7 +47,7 @@ def ramp(t: float, t0: float, dur: float) -> float:
 
 
 def _word_weight(w: str) -> float:
-    letters = len(_LATIN_WORD_RE.sub("", w))
+    letters = sum(1 for ch in w if ch.isalnum())
     if re.search(r"\d", w):
         digits = len(re.sub(r"[^0-9]", "", w))
         letters = max(letters, 6 * digits // 2 + 4)
