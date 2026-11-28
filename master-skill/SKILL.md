@@ -1,6 +1,6 @@
 ---
 name: sparkedge-studio
-description: Create original 9:16 Hindi/Hinglish YouTube Shorts and Reels for SparkEdge Studio from a topic, script and/or voiceover, using Gemini-generated visuals or user-provided assets. Analyze the narration, recommend suitable visual styles, plan scenes, wait for approval, then render, mix audio, run QA and deliver the MP4 plus supporting files. Use when the user asks for a SparkEdge video, Short, Reel, voiceover-based video, Hindi/Hinglish captions or cinematic visual storytelling.
+description: Create original 9:16 Hindi/Hinglish YouTube Shorts and Reels for SparkEdge Studio from a topic, script and/or voiceover, using Gemini-generated visuals or user-provided assets. Analyze the narration, choose a suitable visual direction, plan scenes internally, render, mix audio, run QA and deliver the MP4 plus supporting files. Use when the user asks for a SparkEdge video, Short, Reel, voiceover-based video, Hindi/Hinglish captions or cinematic visual storytelling.
 ---
 
 # SparkEdge Studio — Master Skill
@@ -46,7 +46,7 @@ Choose styles by the subject and available assets, not by one fixed default. Off
 - **Cinematic code-drawn treatment:** camera moves, spotlight, cards, documents, maps, counters and dramatic transitions. Implement with available Pillow/NumPy/FFmpeg capabilities; do not require Skia.
 - **3D / AI clip look:** use only when Gemini's image/video generation capability is actually available for this task. Style-sheet references are not proof that a runnable 3D engine exists.
 
-Style recommendation must include: selected look, reason, palette, scene rhythm, visual asset plan, caption approach and expected complexity. Ask for approval before generating the full set of visuals or rendering.
+Internal style selection must consider: visual look, reason, palette, scene rhythm, asset plan, caption approach and expected complexity. Do not interrupt the user for routine approval when the brief is complete and creative decisions have been delegated.
 
 
 ## 3A. Cinematic story direction (selective integration)
