@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pillow Cinematic Caption Engine for SparkEdge Studio (Roman Hinglish & English, 1080x1920 & 16:9).
+"""Pillow Cinematic Caption Engine for SparkEdge Studio (Devanagari Hindi, Roman Hinglish and mixed scripts; 1080x1920 & 16:9).
 
 Adapted from cinematic-skill-main/skills/cinematic-film/scripts/captions.py (MIT License).
 Copyright (c) cinematic-skill contributors. Adapted for SparkEdge Studio without Skia/Playwright.
@@ -29,7 +29,6 @@ REDBAR_BG = (176, 24, 20)
 PAPER_BG = (240, 236, 226)
 
 MAX_WORDS = {"highlighter": 5, "clean": 8, "paper": 7, "redbar": 4}
-_LATIN_WORD_RE = re.compile(r"[^A-Za-z0-9]")
 _END_PUNCT = set(",.?!;:।॥؟")
 
 
@@ -49,13 +48,13 @@ def ramp(t: float, t0: float, dur: float) -> float:
 def _word_weight(w: str) -> float:
     letters = sum(1 for ch in w if ch.isalnum())
     if re.search(r"\d", w):
-        digits = len(re.sub(r"[^0-9]", "", w))
+        digits = sum(1 for ch in w if ch.isdigit())
         letters = max(letters, 6 * digits // 2 + 4)
     return float(max(1, letters))
 
 
 def words_with_times_from_segment(seg: Dict[str, Any]) -> List[Tuple[str, float]]:
-    """Fallback estimated word start times for a timing.json segment (Roman Hinglish / English)."""
+    """Fallback estimated word start times for a timing.json segment (Hindi, Roman Hinglish or mixed text)."""
     disp = str(seg.get("caption") or seg.get("text") or "").replace('"', "").split()
     if not disp:
         return []
