@@ -119,6 +119,11 @@ def run_all(work_dir: Path) -> dict:
     hindi_png = work_dir / "regression_devanagari_mixed.png"
     dev_img.save(hindi_png)
     results.append({"id": "REG-04", "name": "Main caption pipeline Devanagari + mixed Hindi/English via RAQM", "status": "PASS", "detail": str(hindi_png)})
+    import hindi_timing
+    assert hindi_timing.norm("क्षेत्र।") == "क्षेत्र"
+    assert hindi_timing.word_weight("क्षेत्र।") > hindi_timing.word_weight("क्षेत्र")
+    assert hindi_timing.word_weight("हेलो,") > hindi_timing.word_weight("हेलो")
+    results.append({"id": "REG-04B", "name": "Production Hindi timing preserves Devanagari tokens and danda punctuation", "status": "PASS"})
 
     # 5. Narration duration remains the hard upper bound for SFX metadata and tails.
     assert audio_engine.narration_master_duration(6.0, 12.0) == 6.0
