@@ -1,10 +1,25 @@
-# SparkEdge Studio — Branding Assets
+# SparkEdge Studio — Assets Manifest
 
-This folder is reserved for the original supplied brand assets. The brand identity must remain unchanged.
+This directory contains the branding assets used by SparkEdge Studio. Preserve the supplied brand identity and original master files.
 
-## Required files
+## Current approved motion assets
 
-Copy the following original files from the user's Dropbox `/sparkedge_branding_v1/` folder into the matching paths here:
+The latest user-approved motion assets are stored in `branding/`:
+
+| File | Intended role | Aspect ratio |
+|---|---|---:|
+| `branding/Sparkedge logo 1 . 1 video.mp4` | Square logo animation / standalone brand reveal | 1:1 |
+| `branding/intro for shorts.mp4` | Optional opening bumper for vertical Shorts | 9:16 |
+| `branding/outro for Shorts.mp4` | Optional closing bumper for vertical Shorts | 9:16 |
+| `branding/Spark edge GIF.gif` | Square animated logo asset | 1:1 |
+
+The aspect ratios and intended roles above follow the user's supplied descriptions. Do not assume unverified codec, frame rate, duration, transparency, or audio properties.
+
+See [branding/README.md](branding/README.md) for the approved-asset usage rules.
+
+## Original static brand assets
+
+The supplied branding ZIP was inspected and contained these original PNG assets:
 
 - `logo/SPARKEDGE_MASTER_ORIGINAL.png`
 - `logo/SPARKEDGE_MASTER_TRIMMED.png`
@@ -12,17 +27,21 @@ Copy the following original files from the user's Dropbox `/sparkedge_branding_v
 - `logo/SPARKEDGE_WORDMARK.png`
 - `watermark/SPARKEDGE_WATERMARK_420.png`
 - `watermark/SPARKEDGE_ICON_WATERMARK_256.png`
-- `animations/Gemini_Generated_Gif_npeunnpeunnpeunn.gif`
-- `animations/SPARKEDGE_ELECTRIC_LOGO_REVEAL_PREVIEW-1.gif`
 
-The user-supplied MP4 `video_20261128_000538.mp4` is awaiting inspection and must not be labelled as an intro/outro until its content, duration and audio have been checked.
+These static PNG files have been identified in the supplied ZIP, but their presence in the ZIP does not mean they have been committed into this repository. Keep this status explicit until the files are added and verified in GitHub.
 
-## Identity rules
+## Identity and editing rules
 
-- Preserve the master logo byte-for-byte; never redraw, recolor, distort or replace it.
-- Use the supplied wordmark/icon/watermark variants for their intended roles.
-- Treat the electric logo reveal GIF as a preview until production approval is explicit.
-- Do not place a branding animation before the opening hook if it weakens the first 1–2 seconds.
-- Keep assets separate from rendering code and make their use configurable.
+- Preserve original master artwork byte-for-byte; never redraw, recolor, distort, or overwrite supplied masters.
+- Use square assets without stretching them to fill a 9:16 canvas; preserve aspect ratio.
+- Intro and outro are optional editorial elements. Do not let them weaken the narration hook or interrupt story continuity.
+- Do not automatically stack the square logo animation, GIF, intro, and outro in one video.
+- Keep branding asset selection configurable and separate from rendering code.
+- Narration remains the duration master; branding elements must not truncate narration.
 
-**Status:** Manifested, but the binary files are not yet committed in this repository. This README is not evidence that the assets have been uploaded.
+## Superseded and rejected files
+
+- `Gemini_Generated_Gif_npeunnpeunnpeunn.gif` and `video_20261128_000538.mp4` are superseded interim assets. Do not select them when the current approved files are available.
+- `SPARKEDGE_ELECTRIC_LOGO_REVEAL_PREVIEW-1.gif` was explicitly rejected by the user. Never use it in production.
+
+**Status:** The four current approved motion assets are committed under `branding/`. The six original static PNG assets have been inspected in the supplied ZIP but must be committed separately before this manifest can mark them as repository files.
