@@ -40,3 +40,21 @@
 
 ## Important limitation
 The archive filenames and sizes are confirmed, but the ZIP binary contents have not yet been extracted and compared in this inventory. This report deliberately does not claim that the Skills have already been merged.
+
+
+## GitHub integration progress (2026-11-28)
+
+- Preserved baseline: `original/SKILL.md`.
+- Consolidated working draft: `master-skill/SKILL.md`.
+- Supporting scripts committed under `master-skill/scripts/`: audio cue director, audio engine, audio pause detector, procedural music bed, Hindi font renderer, Hindi render test, regression suite, cinematic captions, cinematic renderer, audio pipeline, word timing, Hindi timing, script checker, Reel renderer and frame QA helper (15 total).
+- Added script and asset README documentation.
+- The master workflow was adjusted to plan internally and proceed to final rendering when the user's brief is complete, without routine preview/approval interruptions.
+
+### Remaining blockers
+
+- Branding binary assets (logo variants, watermarks, GIFs) are inventoried but not committed.
+- The supplied MP4 has not been inspected, so its role is unclassified.
+- The cinematic and faceless ZIP archives have not yet been extracted and audited at file level; only available Skill text and prior inventory are known.
+- No end-to-end Gemini runtime test has been run from this repository.
+
+This is an implementation checkpoint, not a completion certificate.
