@@ -47,3 +47,14 @@ python scripts/media_intake.py --project PROJECT --input media_inbox --sample-co
 ```
 
 This creates `media_intake/media_inventory.json`, extracted video sample frames and a labeled `media_intake/contact_sheet.jpg`. Source assets are read-only. Use the inventory and contact sheet for visual selection, then create `media_clips.json` for the renderer. GIF is treated as a video input and sampled with FFmpeg. Semantic scene selection is performed by the active multimodal model after inspecting the contact sheet; the Python helper itself does not classify scenes.
+
+
+## Optional brand overlays
+
+Use `brand_config.json` to select the Dropbox-supplied watermark PNG and, only after visual inspection/approval, an animation GIF/MP4. Then run:
+
+```bash
+python scripts/brand_overlay.py --project PROJECT --input out/final.mp4 --out out/final_branded.mp4
+```
+
+Watermark fields: `file`, `height`, `opacity`, `position`, `margin`. Animation fields: `file`, `start`, `end`, `height`, `position`, and mandatory `approved: true`. Supported positions are the four corners and `center`. The module ignores animation audio, copies the base narration audio, and rejects a change in duration/resolution/audio codec. It does not append a separate duration-extending outro. Keep the preview-named logo reveal disabled unless approved.
