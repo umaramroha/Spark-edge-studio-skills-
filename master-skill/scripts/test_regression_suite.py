@@ -457,7 +457,9 @@ def run_all(work_dir: Path) -> dict:
         }]
     }), encoding="utf-8")
     verified_report = verify_brand_assets.verify_assets(test_manifest, verify_root)
-    assert verified_report["counts"]["VERIFIED"] == 1
+    assert verified_report["counts"]["VERIFIED"] == 1 and verified_report["status"] == "ok"
+    missing_report = verify_brand_assets.verify_assets(test_manifest, verify_root / "missing-root")
+    assert missing_report["status"] == "incomplete" and missing_report["counts"]["MISSING"] == 1
     staged_logo.write_bytes(b"asset-test-0002")
     mismatch_report = verify_brand_assets.verify_assets(test_manifest, verify_root)
     assert mismatch_report["counts"]["HASH_MISMATCH"] == 1
