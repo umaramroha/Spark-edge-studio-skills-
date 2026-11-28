@@ -46,7 +46,7 @@ Put supplied clips, animated GIFs and still images in `PROJECT/media_inbox/`, th
 python scripts/media_intake.py --project PROJECT --input media_inbox --sample-count 8
 ```
 
-This creates `media_intake/media_inventory.json`, extracted video sample frames and a labeled `media_intake/contact_sheet.jpg`. Source assets are read-only. Use the inventory and contact sheet for visual selection, then create `media_clips.json` for the renderer. GIF is treated as a video input and sampled with FFmpeg. Semantic scene selection is performed by the active multimodal model after inspecting the contact sheet; the Python helper itself does not classify scenes.
+This creates `media_intake/media_inventory.json`, extracted video sample frames and a labeled `media_intake/contact_sheet.jpg`. Source assets are read-only. Still-image thumbnails and contact-sheet tiles preserve the complete frame (letterboxed rather than center-cropped); EXIF orientation is applied before dimensions/capture. The inventory also reports unreadable files separately from unsupported extensions in `error_count`, `ignored_count` and `ignored_files`. Use the inventory and contact sheet for visual selection, then create `media_clips.json` for the renderer. GIF is treated as a video input and sampled using decoded frame timing. Semantic scene selection is performed by the active multimodal model after inspecting the contact sheet; the Python helper itself does not classify scenes.
 
 
 ## Optional brand overlays
