@@ -39,9 +39,10 @@ Validate the script for spelling, factual claims, numbers, pronunciation-sensiti
 Choose styles by the subject and available assets, not by one fixed default. Offer 2–3 distinct options, not every style. Explain why each fits and what visual trade-off it has.
 
 - **Notebook / Binder Page:** supplied or Gemini-generated image cutouts, evidence boards, personal stories, lists and tactile explainer scenes.
-- **Inside Out 2D:** body, health, science and mechanism explainers; vector anatomy and clean cutaways.
+- **Inside Out 2D:** body, health, science and mechanism explainers; vector anatomy and clean cutaways. Treat organs and mechanisms as explanatory illustrations, not diagnostic imagery; verify medical claims independently.
 - **Stick Story:** survival scenarios, step-by-step guides, choices and timelines.
-- **Paper Atlas:** history, geography, geopolitics and journeys; map-and-document visual language.
+- **Night File:** mysteries, unsettling true stories and investigations; one practical light source, faceless silhouettes, restrained red rim light, corridors and case-file props. Prefer the existing 2D drawing route; the separate Three.js/WebGL engine is not approved for runtime use until tested in Gemini.
+- **Paper Atlas:** history, geography, geopolitics and journeys; map-and-document visual language. The source sample generates invented coastlines and placeholder routes, so never present those generated maps as factual geography; use verified map data or clearly label the visual as illustrative.
 - **SparkEdge Classic:** only when requested or when its browser capture dependencies are verified; dark cinematic HUD and karaoke captions.
 - **Cinematic code-drawn treatment:** camera moves, spotlight, cards, documents, maps, counters and dramatic transitions. Implement with available Pillow/NumPy/FFmpeg capabilities; do not require Skia.
 - **3D / AI clip look:** use only when Gemini's image/video generation capability is actually available for this task. Style-sheet references are not proof that a runnable 3D engine exists.
