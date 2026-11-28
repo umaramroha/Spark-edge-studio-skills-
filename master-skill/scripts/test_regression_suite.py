@@ -61,10 +61,11 @@ def run_all(work_dir: Path) -> dict:
         "cinematic_render.py",
         "music_bed.py",
         "audio_pipeline.py",
+        "media_intake.py",
     ]
     for fn in py_files:
         py_compile.compile(str(SCRIPTS_DIR / fn), doraise=True)
-    results.append({"id": "REG-01", "name": "Syntax py_compile (8 scripts)", "status": "PASS", "detail": f"Compiled {len(py_files)} files"})
+    results.append({"id": "REG-01", "name": "Syntax py_compile (9 scripts)", "status": "PASS", "detail": f"Compiled {len(py_files)} files"})
 
     # 2. check_script.py on Tests A, B, C, D + non-ASCII/emoji rejection
     for label, text in TEST_CASES.items():
@@ -246,6 +247,14 @@ def run_all(work_dir: Path) -> dict:
         "-i", "testsrc=size=320x240:rate=30:duration=3",
         "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(clip_path),
     ], check=True)
+    subprocess.run([
+        sys.executable, str(SCRIPTS_DIR / "media_intake.py"),
+        "--project", str(rp), "--input", "media", "--sample-count", "3",
+    ], check=True)
+    inventory = json.loads((rp / "media_intake/media_inventory.json").read_text(encoding="utf-8"))
+    assert inventory["file_count"] == 1 and inventory["usable_count"] == 1
+    assert len(inventory["files"][0]["sample_frames"]) == 3
+    assert (rp / inventory["contact_sheet"]).is_file()
     (rp / "media_clips.json").write_text(json.dumps({
         "clips": [{
             "file": "media/synthetic_broll.mp4",
