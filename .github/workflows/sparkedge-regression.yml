@@ -52,6 +52,9 @@ jobs:
       - name: Compile Python scripts
         run: |
           python -m compileall -q master-skill
+      - name: Test branding timeline assembly
+        run: |
+          python master-skill/scripts/test_branding_timeline.py
       - name: Run regression suite
         run: |
           python master-skill/scripts/test_regression_suite.py "$RUNNER_TEMP/sparkedge-regression"
