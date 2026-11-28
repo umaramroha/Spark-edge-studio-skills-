@@ -140,13 +140,13 @@ The cue director, mixer and procedural music passed local synthetic 8-second int
 - Use Gemini image/video generation tools only when available and appropriate, or use user-uploaded assets. Never attempt internet downloads from the sandbox.
 - Keep a manifest of generated/uploaded assets and their scene assignments.
 - Reuse the existing runnable style examples rather than rebuilding them from scratch.
-- Check the current runtime before choosing an engine. Current known baseline from the Phase-0 report: Python 3.11.2, FFmpeg/ffprobe 5.1.9, Pillow 11.1.0, NumPy 2.1.3, SciPy 1.15.2, OpenCV 4.11.0, Chromium 156, Node 18.20.4; Skia, Playwright, PyTorch and WhisperX were absent. Re-check if the environment changes.
+- Check the current runtime before choosing an engine. Most recent shared audit snapshot was from a Claude sandbox, **not Gemini**: Python 3.12.3, Pillow 13, NumPy 2.5.4, SciPy 1.18.1, FFmpeg 6.1.1, about 1 CPU core and 4 GB RAM; Skia, Playwright, network asset downloads, paid APIs and WhisperX were not available/used there. An earlier Phase-0 snapshot reported Python 3.11.2 and Node 18.20.4. These are historical environment reports, not proof of the current Gemini runtime. Re-check the actual active runtime before relying on any version, browser, GPU or package.
 - Prefer Pillow + NumPy + FFmpeg for code-drawn rendering. Do not depend on Skia or Playwright unless they are subsequently installed with approval and verified.
 - For offline Hindi/Hinglish/Mixed cinematic rendering and captions without Skia/Playwright, use `scripts/hindi_font_renderer.py` (RAQM + `fontTools` coverage mandatory), `scripts/cinematic_captions.py`, `scripts/cinematic_render.py` (1080×1920, 30 fps, decoded audio sample verification), and `scripts/audio_pipeline.py` (supports `playful`/`mystery` mood fallbacks). Run `python3 scripts/test_regression_suite.py` to verify.
 - Existing notebook `vid4.py` must be adapted before reuse: remove hard-coded `/mnt/user-data/uploads/` assumptions, hard-coded audio glob, fixed voice duration, absolute font paths and any `/home/claude` import path. Resolve project assets relative to the project folder.
 - Use `fc-match` / `fc-list` to locate system fonts at runtime. Do not bundle font binaries in the Skill upload.
 - For Devanagari captions, run `python3 scripts/test_hindi_render.py`, check Pillow's RAQM support and inspect the generated test frame. The script discovers Noto Sans Devanagari at runtime and does not bundle font files. A successful font lookup or PNG export alone does not prove correct conjunct rendering.
-- Use 1080×1920 at 30 fps as the delivery target, but test a short low-resolution segment first to manage the 2-core / ~7.8 GB RAM environment. Avoid excessive parallel workers.
+- Use 1080×1920 at 30 fps as the delivery target, but test a short low-resolution segment first; the latest shared non-Gemini audit snapshot was resource-limited (about 1 CPU core / 4 GB RAM). Avoid excessive parallel workers.
 
 ## 7. Branding
 
