@@ -355,7 +355,7 @@ def run_all(work_dir: Path) -> dict:
             "style": "cinematic",
             "duration": dur,
             "scenes": [
-                {"start": 0.0, "end": 3.0, "title": "System Alert", "beat": "reveal", "emotion": "curiosity"},
+                {"start": 0.0, "end": 3.0, "title": "System Alert", "beat": "reveal", "emotion": "curiosity", "sfx": [{"at": 0.55, "type": "page_turn", "dur": 0.5, "gain": 0.22}]},
                 {"start": 3.0, "end": 6.0, "title": "Sleep Paralysis", "transition": "wipe", "emotion": "mystery"},
             ],
         }, indent=2),
@@ -363,6 +363,13 @@ def run_all(work_dir: Path) -> dict:
     )
     subprocess.run([sys.executable, str(SCRIPTS_DIR / "hindi_timing.py"), str(rp), "--audio", str(rp / "audio/narration.wav")], check=True)
     subprocess.run([sys.executable, str(SCRIPTS_DIR / "audio_pipeline.py"), "--project", str(rp), "--mood", "mystery"], check=True)
+    generated_cues = json.loads((rp / "audio/sfx_cues.json").read_text(encoding="utf-8"))
+    assert any(cue["type"] == "page_turn" and abs(cue["t"] - 0.55) < 0.01 for cue in generated_cues["cues"]), "Scene action Foley cue was not generated"
+    assert not (rp / "audio/music.wav").exists(), "Music must remain off in the default SFX-only pipeline"
+    assert audio_engine.probe_duration(rp / "audio/mix.wav") >= dur - 0.05, "SFX-only pipeline did not produce a full narration mix"
+    for foley_type in ("paper", "page_turn", "object_place", "footstep", "door_creak"):
+        foley = audio_engine.make_sfx(foley_type, 0.35, 91)
+        assert len(foley) > 0 and np.isfinite(foley).all(), f"Invalid procedural Foley sound: {foley_type}"
     # Generate a short synthetic moving clip to exercise the new external-media path.
     clip_dir = rp / "media"
     clip_dir.mkdir(parents=True, exist_ok=True)
