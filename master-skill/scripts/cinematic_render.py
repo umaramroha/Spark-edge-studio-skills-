@@ -111,12 +111,18 @@ def load_video_clips(project: Path, audio_duration: float) -> List[Dict[str, Any
             src = project / src
         if not src.is_file():
             raise FileNotFoundError(f"Video clip not found: {src}")
-        start = float(item.get("start", 0.0))
-        end = float(item.get("end", 0.0))
-        source_start = float(item.get("source_start", 0.0))
-        focus_x = float(item.get("focus_x", 0.5))
-        focus_y = float(item.get("focus_y", 0.5))
-        if start < 0 or end <= start or end > audio_duration + 0.05 or source_start < 0:
+        try:
+            start = float(item.get("start", 0.0))
+            end = float(item.get("end", 0.0))
+            source_start = float(item.get("source_start", 0.0))
+            focus_x = float(item.get("focus_x", 0.5))
+            focus_y = float(item.get("focus_y", 0.5))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Invalid numeric field in media_clips.json clip {i}: {item}") from exc
+        numeric = (start, end, source_start, focus_x, focus_y)
+        if not all(math.isfinite(value) for value in numeric):
+            raise ValueError(f"Non-finite numeric field in media_clips.json clip {i}: {item}")
+        if start < 0 or end <= start or end > audio_duration + 0.001 or source_start < 0:
             raise ValueError(f"Invalid timeline/source range for clip {i}: {item}")
         if not (0.0 <= focus_x <= 1.0 and 0.0 <= focus_y <= 1.0):
             raise ValueError(f"Clip {i} focus_x/focus_y must be between 0 and 1")
@@ -128,12 +134,16 @@ def load_video_clips(project: Path, audio_duration: float) -> List[Dict[str, Any
         if not video_streams:
             raise ValueError(f"No video stream in clip: {src}")
         source_duration = float(video_streams[0].get("duration") or meta.get("format", {}).get("duration") or 0)
+        if not math.isfinite(source_duration) or source_duration <= 0:
+            raise ValueError(f"Could not determine a valid source duration for clip: {src}")
         wanted = end - start
-        if source_duration and source_start >= source_duration:
-            raise ValueError(f"source_start exceeds clip duration: {src}")
+        if source_start + wanted > source_duration + 0.02:
+            raise ValueError(
+                f"Selected source range exceeds clip duration for {src}: "
+                f"requested {source_start:.3f}s + {wanted:.3f}s, source is {source_duration:.3f}s"
+            )
         clips.append({"path": src, "start": start, "end": end, "source_start": source_start,
-                      "focus_x": focus_x, "focus_y": focus_y,
-                      "duration": min(wanted, max(0.0, source_duration - source_start)) if source_duration else wanted})
+                      "focus_x": focus_x, "focus_y": focus_y, "duration": wanted})
     return clips
 
 def build_clip_filter(clips: List[Dict[str, Any]], width: int, height: int, fps: int) -> str:
