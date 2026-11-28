@@ -237,6 +237,23 @@ def run_all(work_dir: Path) -> dict:
     )
     subprocess.run([sys.executable, str(SCRIPTS_DIR / "hindi_timing.py"), str(rp), "--audio", str(rp / "audio/narration.wav")], check=True)
     subprocess.run([sys.executable, str(SCRIPTS_DIR / "audio_pipeline.py"), "--project", str(rp), "--mood", "mystery"], check=True)
+    # Generate a short synthetic moving clip to exercise the new external-media path.
+    clip_dir = rp / "media"
+    clip_dir.mkdir(parents=True, exist_ok=True)
+    clip_path = clip_dir / "synthetic_broll.mp4"
+    subprocess.run([
+        "ffmpeg", "-y", "-v", "error", "-f", "lavfi",
+        "-i", "testsrc=size=320x240:rate=30:duration=3",
+        "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(clip_path),
+    ], check=True)
+    (rp / "media_clips.json").write_text(json.dumps({
+        "clips": [{
+            "file": "media/synthetic_broll.mp4",
+            "start": 1.0,
+            "end": 4.0,
+            "source_start": 0.0,
+        }]
+    }, indent=2), encoding="utf-8")
     r_res = cinematic_render.render_project(
         rp, rp / "audio/mix.wav", rp / "out/final.mp4", style="highlighter", look="charcoal", width=1080, height=1920, fps=30, srt_out=rp / "out/captions.srt"
     )
@@ -244,7 +261,7 @@ def run_all(work_dir: Path) -> dict:
         sys.executable, str(SCRIPTS_DIR / "qa_frames.py"),
         str(rp / "out/final.mp4"), str(rp / "out/qa_sheet.png"), "0.6", "2.0", "3.6", "5.2"
     ], check=True)
-    results.append({"id": "E2E-ROMAN-HINGLISH", "name": "1080x1920 @ 30fps Roman Hinglish render", "status": "PASS", "detail": r_res})
+    results.append({"id": "E2E-ROMAN-HINGLISH-VIDEO-OVERLAY", "name": "1080x1920 @ 30fps Roman Hinglish render with synthetic moving clip", "status": "PASS", "detail": r_res})
 
     _, peak_mem = tracemalloc.get_traced_memory()
     tracemalloc.stop()
