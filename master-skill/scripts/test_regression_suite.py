@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Roman Hinglish & English Regression + Negative Test Suite for SparkEdge Studio."""
+"""SparkEdge renderer integration, regression and negative-test suite."""
 from __future__ import annotations
 
 import json
@@ -24,6 +24,7 @@ import check_script
 import cinematic_captions
 import cinematic_render
 import brand_overlay
+import audio_engine
 import hindi_font_renderer
 import music_bed
 import word_timing
@@ -67,7 +68,7 @@ def run_all(work_dir: Path) -> dict:
     ]
     for fn in py_files:
         py_compile.compile(str(SCRIPTS_DIR / fn), doraise=True)
-    results.append({"id": "REG-01", "name": "Syntax py_compile (9 scripts)", "status": "PASS", "detail": f"Compiled {len(py_files)} files"})
+    results.append({"id": "REG-01", "name": "Syntax py_compile (10 scripts)", "status": "PASS", "detail": f"Compiled {len(py_files)} files"})
 
     # 2. check_script.py on Tests A, B, C, D + non-ASCII/emoji rejection
     for label, text in TEST_CASES.items():
@@ -100,7 +101,45 @@ def run_all(work_dir: Path) -> dict:
     img.save(glyph_png)
     results.append({"id": "REG-03", "name": "LatinFontRenderer (Tests A-D + wrapping + punctuation)", "status": "PASS", "detail": str(glyph_png)})
 
-    # 4. Font negative tests
+    # 4. Main caption pipeline: Devanagari and mixed Hindi/English must shape via RAQM.
+    dual = hindi_font_renderer.DualFontRenderer()
+    assert dual.raqm_available, "Pillow RAQM is required for Devanagari shaping"
+    assert dual.dev_regular, "Noto Sans Devanagari must be installed for the integration test"
+    dev_img = Image.new("RGBA", (900, 420), (12, 16, 22, 255))
+    dev_draw = ImageDraw.Draw(dev_img)
+    hindi_text = "क्षेत्र दृष्टि प्रज्ञा स्वास्थ्य श्रद्धा"
+    mixed_text = "Sleep paralysis में शरीर हिल नहीं पाता।"
+    dual.draw_text(dev_draw, (40, 100), hindi_text, 46, fill=(255, 255, 255, 255), bold=True)
+    dual.draw_text(dev_draw, (40, 190), mixed_text, 40, fill=(246, 206, 46, 255), bold=False)
+    hindi_chunks = [{"words": [("नींद", 0.0), ("में", 0.35), ("Sleep", 0.7)], "t0": 0.0, "t1": 2.0}]
+    caption_engine = cinematic_captions.CinematicCaptions("clean", 720, 1280, hindi_chunks, renderer=dual)
+    hindi_layer = caption_engine.render_layer(0.8)
+    assert hindi_layer is not None and hindi_layer.getbbox(), "Main caption pipeline produced no Hindi layer"
+    dev_img.alpha_composite(hindi_layer.resize(dev_img.size))
+    hindi_png = work_dir / "regression_devanagari_mixed.png"
+    dev_img.save(hindi_png)
+    results.append({"id": "REG-04", "name": "Main caption pipeline Devanagari + mixed Hindi/English via RAQM", "status": "PASS", "detail": str(hindi_png)})
+
+    # 5. Narration duration remains the hard upper bound for SFX metadata and tails.
+    assert audio_engine.narration_master_duration(6.0, 12.0) == 6.0
+    for invalid_duration in (float("nan"), float("inf"), -1.0):
+        try:
+            audio_engine.narration_master_duration(6.0, invalid_duration)
+            raise AssertionError("Invalid declared duration must be rejected")
+        except ValueError:
+            pass
+    audio_dir = work_dir / "audio_duration_clamp"
+    make_synthetic_narration(audio_dir / "audio/narration.wav", duration=2.0)
+    (audio_dir / "audio/sfx_cues.json").write_text(json.dumps({
+        "duration": 8.0,
+        "cues": [{"t": 1.8, "dur": 3.0, "type": "whoosh", "gain": 0.3}],
+    }), encoding="utf-8")
+    subprocess.run([sys.executable, str(SCRIPTS_DIR / "audio_engine.py"), "--project", str(audio_dir)], check=True)
+    mixed_duration = audio_engine.probe_duration(audio_dir / "audio/mix.wav")
+    assert abs(mixed_duration - 2.0) < 0.05, f"SFX metadata extended mix beyond narration: {mixed_duration}"
+    results.append({"id": "REG-05", "name": "Audio mixer clamps longer SFX metadata/tails to narration duration", "status": "PASS", "detail": {"narration_s": 2.0, "mix_s": mixed_duration}})
+
+    # 6. Font negative tests
     with mock.patch.object(hindi_font_renderer, "fc_match_font", return_value=None):
         try:
             hindi_font_renderer.FontPair.discover()
@@ -215,7 +254,7 @@ def run_all(work_dir: Path) -> dict:
         "detail": {"empty": empty_err, "mismatch": mismatch_err, "scene": scene_err, "ffmpeg": ffmpeg_err[:80]},
     })
 
-    # 9. Gemini Runtime E2E 6.0s Roman Hinglish Video Render (1080x1920 @ 30 FPS)
+    # 11. Synthetic integration render: 6.0s Roman Hinglish video with generated media (not Gemini runtime E2E)
     tracemalloc.start()
     rp = work_dir / "render_roman_hinglish"
     if rp.exists():
@@ -276,7 +315,7 @@ def run_all(work_dir: Path) -> dict:
         assert thumb.getpixel((160, 2))[0] > 180, "Top of tall image was cropped"
         assert thumb.getpixel((160, 177))[2] > 180, "Bottom of tall image was cropped"
     assert (rp / inventory["contact_sheet"]).is_file()
-    (rp / "media_clips.json").write_text(json.dumps({
+    valid_manifest = {
         "clips": [{
             "file": "media/synthetic_broll.mp4",
             "start": 1.0,
@@ -285,7 +324,20 @@ def run_all(work_dir: Path) -> dict:
             "focus_x": 0.65,
             "focus_y": 0.45,
         }]
-    }, indent=2), encoding="utf-8")
+    }
+    (rp / "media_clips.json").write_text(json.dumps(valid_manifest, indent=2), encoding="utf-8")
+    for bad_clip, expected in (
+        ({**valid_manifest["clips"][0], "focus_x": float("nan")}, "Non-finite"),
+        ({**valid_manifest["clips"][0], "source_start": 1.0}, "exceeds clip duration"),
+        ({**valid_manifest["clips"][0], "end": 7.0}, "Invalid timeline"),
+    ):
+        (rp / "media_clips.json").write_text(json.dumps({"clips": [bad_clip]}), encoding="utf-8")
+        try:
+            cinematic_render.load_video_clips(rp, dur)
+            raise AssertionError(f"Expected invalid clip manifest rejection: {bad_clip}")
+        except ValueError as exc:
+            assert expected.lower() in str(exc).lower(), str(exc)
+    (rp / "media_clips.json").write_text(json.dumps(valid_manifest, indent=2), encoding="utf-8")
     r_res = cinematic_render.render_project(
         rp, rp / "audio/mix.wav", rp / "out/final.mp4", style="highlighter", look="charcoal", width=1080, height=1920, fps=30, srt_out=rp / "out/captions.srt"
     )
@@ -293,9 +345,9 @@ def run_all(work_dir: Path) -> dict:
         sys.executable, str(SCRIPTS_DIR / "qa_frames.py"),
         str(rp / "out/final.mp4"), str(rp / "out/qa_sheet.png"), "0.6", "2.0", "3.6", "5.2"
     ], check=True)
-    results.append({"id": "E2E-ROMAN-HINGLISH-VIDEO-OVERLAY", "name": "1080x1920 @ 30fps Roman Hinglish render with synthetic moving clip", "status": "PASS", "detail": r_res})
+    results.append({"id": "SYNTHETIC-INTEGRATION-ROMAN-HINGLISH-VIDEO-OVERLAY", "name": "Synthetic 1080x1920 @ 30fps Roman Hinglish render with generated moving clip", "status": "PASS", "detail": r_res})
 
-    # 10. Optional brand watermark + approved animation overlay; narration audio must remain untouched.
+    # 12. Synthetic brand watermark + approved animation overlay; narration audio must remain untouched.
     brand_dir = rp / "branding"
     brand_dir.mkdir(parents=True, exist_ok=True)
     watermark = Image.new("RGBA", (420, 120), (0, 0, 0, 0))
