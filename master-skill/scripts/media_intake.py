@@ -101,6 +101,15 @@ def extract_frame(source: Path, timestamp: float, output: Path) -> None:
     ], check=True, capture_output=True)
 
 
+def fit_without_crop(image: Image.Image, size: tuple[int, int]) -> Image.Image:
+    """Fit an image inside a fixed canvas without cutting off its subject."""
+    image = image.convert("RGB")
+    fitted = ImageOps.contain(image, size, method=Image.Resampling.LANCZOS)
+    canvas = Image.new("RGB", size, (8, 10, 14))
+    canvas.paste(fitted, ((size[0] - fitted.width) // 2, (size[1] - fitted.height) // 2))
+    return canvas
+
+
 def make_contact_sheet(items: list[dict[str, Any]], output: Path) -> None:
     if not items:
         return
@@ -110,8 +119,8 @@ def make_contact_sheet(items: list[dict[str, Any]], output: Path) -> None:
     for idx, item in enumerate(items):
         x = (idx % COLS) * TILE_W
         y = (idx // COLS) * (TILE_H + LABEL_H)
-        im = Image.open(item["thumbnail"]).convert("RGB")
-        im = ImageOps.fit(im, (TILE_W, TILE_H), method=Image.Resampling.LANCZOS)
+        with Image.open(item["thumbnail"]) as source:
+            im = fit_without_crop(source, (TILE_W, TILE_H))
         sheet.paste(im, (x, y))
         label = item["label"][:54]
         draw.text((x + 8, y + TILE_H + 10), label, fill=(245, 245, 245))
@@ -130,7 +139,15 @@ def run_intake(project: Path, input_dir: Path, sample_count: int = 8) -> dict[st
     output_dir = project / "media_intake"
     frames_dir = output_dir / "frames"
     frames_dir.mkdir(parents=True, exist_ok=True)
-    files = sorted(p for p in input_dir.rglob("*") if p.is_file() and p.suffix.lower() in VIDEO_EXTS | IMAGE_EXTS)
+    supported_exts = VIDEO_EXTS | IMAGE_EXTS
+    discovered = sorted(p for p in input_dir.rglob("*") if p.is_file())
+    # Never re-ingest generated thumbnails/reports when the project root itself is used as input.
+    files = [p for p in discovered if p.suffix.lower() in supported_exts and not p.is_relative_to(output_dir)]
+    ignored_files = [
+        {"file": str(p.relative_to(project)) if p.is_relative_to(project) else str(p),
+         "extension": p.suffix.lower() or "(none)"}
+        for p in discovered if p.suffix.lower() not in supported_exts and not p.is_relative_to(output_dir)
+    ]
     records: list[dict[str, Any]] = []
     tiles: list[dict[str, Any]] = []
 
@@ -153,11 +170,11 @@ def run_intake(project: Path, input_dir: Path, sample_count: int = 8) -> dict[st
                     record["sample_frames"].append({"time_seconds": timestamp, "thumbnail": str(thumb.relative_to(project))})
                     tiles.append({"thumbnail": thumb, "label": f"{source.name} | {timestamp:.2f}s"})
             else:
-                with Image.open(source) as im:
+                with Image.open(source) as raw:
+                    im = ImageOps.exif_transpose(raw)
                     record.update({"width": im.width, "height": im.height, "format": im.format})
-                thumb = frames_dir / f"{index:03d}_image.jpg"
-                with Image.open(source) as im:
-                    ImageOps.fit(im.convert("RGB"), (320, 180), method=Image.Resampling.LANCZOS).save(thumb, quality=88)
+                    thumb = frames_dir / f"{index:03d}_image.jpg"
+                    fit_without_crop(im, (320, 180)).save(thumb, quality=88)
                 record["thumbnail"] = str(thumb.relative_to(project))
                 tiles.append({"thumbnail": thumb, "label": source.name})
         except Exception as exc:
@@ -172,6 +189,9 @@ def run_intake(project: Path, input_dir: Path, sample_count: int = 8) -> dict[st
         "input_directory": str(input_dir),
         "file_count": len(records),
         "usable_count": sum(1 for r in records if r["status"] == "ok"),
+        "error_count": sum(1 for r in records if r["status"] != "ok"),
+        "ignored_count": len(ignored_files),
+        "ignored_files": ignored_files,
         "files": records,
         "contact_sheet": str(sheet_path.relative_to(project)) if tiles else None,
         "note": "Source files are read-only; contact sheet is for AI-assisted visual inspection.",
