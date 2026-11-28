@@ -63,3 +63,8 @@ Watermark fields: `file`, `height`, `opacity`, `position`, `margin`. Animation f
 ## Brand asset availability
 
 The branding package is maintained separately in Dropbox. The renderer expects a project-local `branding/` folder or a verified mounted path; it does not log into Dropbox or download files. If brand assets are not present in the current runtime, skip the overlay and continue with the base render. Never use the preview-named reveal GIF as a production asset without explicit approval. `brand_overlay.py` supports the legacy `animation` object and the newer `animations` array for separate intro/outro timing windows; each animation must have `approved: true`. All logo overlays are bounded to the output frame while preserving aspect ratio.
+
+
+## Third-party notices
+
+When packaging the Master Skill without the full source-package tree, include [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md). It reproduces the upstream MIT notice required for the adapted Cinematic Film caption code.
