@@ -84,6 +84,25 @@ def make_sfx(kind, dur, seed):
             if m > 0: x[i:i+m] += np.sin(2*np.pi*f*np.arange(m)/SR)*np.exp(-np.arange(m)/SR*8)*.22
     elif kind == "pop":
         x = tone_sweep(520, 150, dur, 22)
+    elif kind in {"paper", "page_turn"}:
+        # Procedural paper rustle/page turn: filtered broadband texture with a soft sweep.
+        raw = bandpass(noise(dur, seed), 900, 9000)
+        curve = np.sin(np.linspace(0, np.pi, n)) ** (0.7 if kind == "page_turn" else 1.2)
+        crackle = bandpass(noise(dur, seed + 31), 2600, 10000) * np.exp(-t * 7.5) * 0.18
+        x = raw * curve + crackle
+    elif kind in {"object_place", "soft_place"}:
+        # Soft tabletop placement: short low-mid impact plus a muted contact texture.
+        body = tone_sweep(125, 48, min(dur, 0.42), 13)
+        body = np.pad(body, (0, max(0, n - len(body))))[:n]
+        contact = bandpass(noise(dur, seed), 180, 1500) * np.exp(-t * 18) * 0.22
+        x = body + contact
+    elif kind == "footstep":
+        body = tone_sweep(88, 35, min(dur, 0.30), 18)
+        body = np.pad(body, (0, max(0, n - len(body))))[:n]
+        grit = bandpass(noise(dur, seed), 350, 2400) * np.exp(-t * 16) * 0.16
+        x = body + grit
+    elif kind == "door_creak":
+        x = tone_sweep(420, 180, dur, 2.8) * 0.55 + bandpass(noise(dur, seed), 500, 2600) * np.sin(np.linspace(0, np.pi, n))
     else:
         raise ValueError(f"Unsupported SFX cue type: {kind}")
     x = np.asarray(x, dtype=np.float64)
