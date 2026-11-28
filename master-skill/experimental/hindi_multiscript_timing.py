@@ -14,8 +14,8 @@ from audio_pauses import pauses, speech_span
 # Preserve ASCII alphanumerics and Devanagari letters/marks (excluding Danda U+0964 / Double Danda U+0965)
 _NORM_RE = re.compile(r'[^a-z0-9\u0900-\u0963\u0966-\u097f]+')
 _BASE_CHAR_RE = re.compile(r'[a-z0-9\u0904-\u0939\u0958-\u0961\u0966-\u096f\u0972-\u097f]')
-_COMMA_PUNCT = set(',;╪М')
-_END_PUNCT = set('.?!редрее')
+_COMMA_PUNCT = set(',;:،؛')
+_END_PUNCT = set('.?!।॥؟')
 
 
 def norm(w: str) -> str:
