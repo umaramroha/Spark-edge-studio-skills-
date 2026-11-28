@@ -10,10 +10,10 @@ These scripts are copied from the existing user-supplied SparkEdge Studio Dropbo
 | `audio_engine.py` | Generates procedural SFX and mixes narration, effects and optional music |
 | `audio_pauses.py` | Offline pause detection support |
 | `music_bed.py` | Generates an original procedural background music bed |
-| `hindi_font_renderer.py` | Latin and mixed Devanagari/English caption rendering; Hindi requires Noto Sans Devanagari + Pillow RAQM |
+| `hindi_font_renderer.py` | Latin, Devanagari Hindi and mixed-script caption rendering; Hindi requires Noto Sans Devanagari + Pillow RAQM |
 | `test_hindi_render.py` | Hindi glyph-shaping diagnostic render test |
 | `test_regression_suite.py` | Regression checks for the cinematic/Hindi workflow |
-| `cinematic_captions.py` | Cinematic caption layout/rendering support |
+| `cinematic_captions.py` | Mixed Devanagari/Latin cinematic caption layout and rendering support |
 | `cinematic_render.py` | Offline cinematic rendering with optional moving-video overlays via `media_clips.json` |
 | `audio_pipeline.py` | Audio pipeline helper and mood fallbacks |
 | `word_timing.py` | Word/phrase timing helper |
