@@ -74,7 +74,7 @@ Render the normal SparkEdge video first. Then, if the project config enables bra
 python scripts/brand_overlay.py --project PROJECT --input out/final.mp4 --out out/final_video.mp4
 ```
 
-The module uses FFmpeg to composite transparent PNG/GIF/MP4 overlays. Animation audio is ignored; the base video's narration audio stream is copied. The module verifies output duration, resolution and audio codec before replacing the requested output path. If branding is disabled or no config exists, keep the base video as the deliverable.
+The module uses FFmpeg to composite transparent PNG/GIF/MP4 overlays. Animation audio is ignored; the base video's narration audio stream is copied. The module verifies output duration, resolution and audio codec before replacing the requested output path. If branding is disabled or no config exists, keep the base video as the deliverable. If an animation is unavailable but the verified static master logo is staged, use the static logo; if no approved logo binary is staged, skip branding and report the missing asset.
 
 ## QA checklist
 
