@@ -4,12 +4,12 @@ This manifest records the supplied brand files. The master logo is immutable.
 
 ## Approved identity files (Dropbox source: `/sparkedge_branding_v1/`)
 
-- `logo/SPARKEDGE_MASTER_ORIGINAL.png` — master source; preserve byte-for-byte.
-- `logo/SPARKEDGE_MASTER_TRIMMED.png` — supplied trimmed variant.
-- `logo/SPARKEDGE_WORDMARK.png` — supplied wordmark.
-- `logo/SPARKEDGE_LIGHTNING_ICON.png` — supplied icon.
-- `watermark/SPARKEDGE_ICON_WATERMARK_256.png` — icon watermark.
-- `watermark/SPARKEDGE_WATERMARK_420.png` — wordmark watermark.
+- `logo/SPARKEDGE_MASTER_ORIGINAL.png` — master source; 156,704 bytes in Dropbox; preserve byte-for-byte.
+- `logo/SPARKEDGE_MASTER_TRIMMED.png` — supplied trimmed variant; 116,062 bytes.
+- `logo/SPARKEDGE_WORDMARK.png` — supplied wordmark; 62,975 bytes.
+- `logo/SPARKEDGE_LIGHTNING_ICON.png` — supplied icon; 49,852 bytes.
+- `watermark/SPARKEDGE_ICON_WATERMARK_256.png` — icon watermark; 22,111 bytes.
+- `watermark/SPARKEDGE_WATERMARK_420.png` — wordmark watermark; 77,590 bytes.
 - `previews/logo_on_dark.jpg`, `previews/logo_on_light.jpg` — reference previews only; not production logo sources.
 
 ## Animation / video files supplied separately
@@ -17,6 +17,10 @@ This manifest records the supplied brand files. The master logo is immutable.
 - `SPARKEDGE_ELECTRIC_LOGO_REVEAL_PREVIEW-1.gif` — explicitly named preview; do not silently promote it to final intro.
 - `Gemini_Generated_Gif_npeunnpeunnpeunn.gif` — supplied GIF; intended role must be confirmed by inspecting the asset.
 - `video_20261128_000538.mp4` — supplied MP4; role (intro, outro, or other clip) is not yet verified.
+
+## Binary transfer status
+
+Dropbox metadata was re-checked on 2026-11-28 for all six logo/wordmark/watermark PNGs above; all six are downloadable PNG files and their exact source sizes are recorded. Their binary contents have **not** yet been committed to GitHub. The available temporary-download route returned URLs, but the working container could not resolve the Dropbox download host, so no placeholder or reconstructed logo file was created. Keep the original Dropbox files as the source of truth until a verified binary transfer succeeds.
 
 ## Integration rule
 
