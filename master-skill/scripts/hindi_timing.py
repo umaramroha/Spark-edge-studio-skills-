@@ -62,6 +62,22 @@ def parse_cut_times(raw: str | None, cut_indices: list[int], speech_start: float
     return dict(zip(cut_indices, values))
 
 
+def choose_pause_anchor(
+    pause_list: list[tuple[float, float]], predicted: float, lower_bound: float,
+    upper_bound: float, speech_start: float, speech_end: float, is_line_cut: bool,
+) -> float | None:
+    """Choose a nearby pause without crossing a later manually locked cut."""
+    tolerance = 1.4 if is_line_cut else 0.8
+    candidates = [
+        (abs(p[0] - predicted) - (1.5 * p[1] if is_line_cut else 0), p[0])
+        for p in pause_list
+        if p[1] >= 0.095 and speech_start + 0.3 < p[0] < speech_end - 0.3
+        and abs(p[0] - predicted) < tolerance
+        and lower_bound < p[0] < upper_bound
+    ]
+    return min(candidates)[1] if candidates else None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('project')
@@ -111,14 +127,10 @@ def main():
             last = fixed[k]
             continue
         pred = base[k] - 0.05
-        tol = 1.4 if k in cut else 0.8
-        c = [
-            (abs(p[0] - pred) - (1.5 * p[1] if k in cut else 0), p[0])
-            for p in pz
-            if p[1] >= 0.095 and st + 0.3 < p[0] < en - 0.3 and abs(p[0] - pred) < tol and p[0] > last and p[0] not in used
-        ]
-        if c:
-            _, t = min(c)
+        next_fixed = [t for boundary, t in fixed.items() if boundary > k]
+        upper_bound = min(next_fixed) if next_fixed else en
+        t = choose_pause_anchor(pz, pred, last, upper_bound, st, en, k in cut)
+        if t is not None and t not in used:
             anch[k] = t
             used.add(t)
             last = t
