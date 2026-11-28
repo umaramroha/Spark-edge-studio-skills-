@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""Roman Hinglish & English Regression + Negative Test Suite for SparkEdge Studio."""
+from __future__ import annotations
+
+import json
+import py_compile
+import shutil
+import subprocess
+import sys
+import tempfile
+import tracemalloc
+from pathlib import Path
+from unittest import mock
+
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy.io import wavfile
+
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+import check_script
+import cinematic_captions
+import cinematic_render
+import hindi_font_renderer
+import music_bed
+import word_timing
+
+TEST_CASES = {
+    "Test A": "Tera mood kharab nahi hai. Tere sharir ke andar ek chhota system kaam kar raha hai.",
+    "Test B": "Aaj hum jaanenge ki sleep paralysis kya hota hai? Kya ismein insaan hil nahi sakta!",
+    "Test C": "Your body needs rest, water, and proper nutrition.",
+    "Test D": "Tera mood kharab nahi hai, aur ye baat samajhna zaroori hai.",
+}
+
+
+def make_synthetic_narration(path: Path, duration: float = 6.0, sr: int = 24000) -> Path:
+    t = np.linspace(0, duration, int(sr * duration), endpoint=False)
+    env = np.zeros_like(t)
+    mid = duration / 2.0
+    env[(t >= 0.20) & (t < mid - 0.22)] = 0.62
+    env[(t >= mid + 0.23) & (t < duration - 0.20)] = 0.62
+    sig = env * (0.5 * np.sin(2 * np.pi * 175 * t) + 0.28 * np.sin(2 * np.pi * 350 * t))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    wavfile.write(path, sr, (sig * 32767).astype(np.int16))
+    return path
+
+
+def run_all(work_dir: Path) -> dict:
+    results = []
+    work_dir.mkdir(parents=True, exist_ok=True)
+
+    # 1. Syntax check
+    py_files = [
+        "hindi_font_renderer.py",
+        "cinematic_captions.py",
+        "hindi_timing.py",
+        "word_timing.py",
+        "check_script.py",
+        "cinematic_render.py",
+        "music_bed.py",
+        "audio_pipeline.py",
+    ]
+    for fn in py_files:
+        py_compile.compile(str(SCRIPTS_DIR / fn), doraise=True)
+    results.append({"id": "REG-01", "name": "Syntax py_compile (8 scripts)", "status": "PASS", "detail": f"Compiled {len(py_files)} files"})
+
+    # 2. check_script.py on Tests A, B, C, D + non-ASCII/emoji rejection
+    for label, text in TEST_CASES.items():
+        errs = check_script.validate_script({"lines": [{"text": text}]})
+        assert not errs, f"{label} failed: {errs}"
+    dev_errs = check_script.validate_script({"lines": [{"text": "à€€à¥à€°à€Ÿ mood kharab nahi hai."}]})
+    emo_errs = check_script.validate_script({"lines": [{"text": "Tera mood accha hai ð"}]})
+    assert dev_errs and emo_errs, "Devanagari and emoji must be rejected in Roman Hinglish ONLY mode"
+    results.append({
+        "id": "REG-02",
+        "name": "check_script.py (Tests A-D + non-ASCII/emoji rejection)",
+        "status": "PASS",
+        "detail": {"devanagari_rejected": dev_errs[0], "emoji_rejected": emo_errs[0]},
+    })
+
+    # 3. LatinFontRenderer image test on Tests A-D + numbers/punctuation
+    renderer = hindi_font_renderer.LatinFontRenderer()
+    img = Image.new("RGBA", (1080, 920), (14, 18, 26, 255))
+    draw = ImageDraw.Draw(img)
+    y = 65
+    for lbl, txt in list(TEST_CASES.items()) + [("Punct+Num", "1080p, 30 FPS; 100% ready: yes? no!")]:
+        renderer.draw_text(draw, (50, y), f"{lbl}:", 24, fill=(246, 206, 46, 255), bold=True)
+        y += 40
+        wrapped = renderer.wrap_text(draw, txt, 980, 32, bold=False)
+        for ln in wrapped:
+            renderer.draw_text(draw, (50, y), ln, 32, fill=(255, 255, 255, 255), bold=False)
+            y += 46
+        y += 28
+    glyph_png = work_dir / "regression_roman_hinglish.png"
+    img.save(glyph_png)
+    results.append({"id": "REG-03", "name": "LatinFontRenderer (Tests A-D + wrapping + punctuation)", "status": "PASS", "detail": str(glyph_png)})
+
+    # 4. Font negative tests
+    with mock.patch.object(hindi_font_renderer, "fc_match_font", return_value=None):
+        try:
+            hindi_font_renderer.FontPair.discover()
+            raise AssertionError("Expected RuntimeError when Latin font unavailable")
+        except RuntimeError as exc:
+            font_err = str(exc)
+    try:
+        renderer.verify_text_coverage("Tera mood ð")
+        raise AssertionError("Expected ValueError when glyph is missing")
+    except ValueError as exc:
+        glyph_err = str(exc)
+    results.append({
+        "id": "NEG-01..02",
+        "name": "Font negative tests (Latin font missing, glyph missing)",
+        "status": "PASS",
+        "detail": {"font": font_err, "glyph": glyph_err},
+    })
+
+    # 5. hindi_timing.py + word_timing.py on Tests A, B, C, D
+    t_dir = work_dir / "timing_abcd"
+    wav_p = make_synthetic_narration(t_dir / "voice.wav", duration=8.0)
+    (t_dir / "script.json").write_text(
+        json.dumps({"lines": [{"text": v} for v in TEST_CASES.values()]}, indent=2),
+        encoding="utf-8",
+    )
+    subprocess.run([sys.executable, str(SCRIPTS_DIR / "hindi_timing.py"), str(t_dir), "--audio", str(wav_p)], check=True)
+    ldata = json.loads((t_dir / "data/lines.json").read_text(encoding="utf-8"))
+    wdata = json.loads((t_dir / "data/words.json").read_text(encoding="utf-8"))
+    expected_words = sum(len(v.split()) for v in TEST_CASES.values())  # 16 + 15 + 8 + 11 = 50
+    assert ldata["is_exact_alignment"] is False
+    assert ldata["duration"] == 8.0
+    assert len(wdata) == expected_words, f"Expected {expected_words} words, got {len(wdata)}"
+    starts = [w["s"] for w in wdata]
+    assert starts == sorted(starts) and all(0.0 <= s <= 8.0 for s in starts)
+
+    wt = word_timing.run(
+        {"boundaries": [0.0, 4.0, 8.0], "captions": [TEST_CASES["Test B"], TEST_CASES["Test C"]]},
+        [[2.0, 0.3], [5.8, 0.25]],
+    )
+    assert all(0.0 <= t <= 4.0 for t in wt[0]) and wt[0] == sorted(wt[0])
+    assert all(4.0 <= t <= 8.0 for t in wt[1]) and wt[1] == sorted(wt[1])
+    try:
+        word_timing.run({"boundaries": [0.0, 4.0, 2.0], "captions": ["a", "b"]}, [])
+        raise AssertionError("Expected ValueError for invalid boundaries")
+    except ValueError as exc:
+        inv_timing_err = str(exc)
+    results.append({
+        "id": "REG-04+NEG-03",
+        "name": "hindi_timing & word_timing (Tests A-D, 50 words, monotonic, invalid timing)",
+        "status": "PASS",
+        "detail": f"{expected_words} words tokenized, monotonic, invalid timing raised: {inv_timing_err}",
+    })
+
+    # 6. cinematic_captions.py (_END_PUNCT == ',.?!;:' + SRT clamping)
+    assert cinematic_captions._END_PUNCT == set(",.?!;:")
+    srt_p = work_dir / "clamp_test.srt"
+    chunks = [
+        {"words": [("Tera", 0.2), ("mood?", 0.8)], "t0": 0.2, "t1": 2.0},
+        {"words": [("Wait,", 4.5)], "t0": 4.5, "t1": 8.0},
+        {"words": [("beyond", 6.5)], "t0": 6.5, "t1": 7.5},
+    ]
+    cinematic_captions.write_srt(chunks, total_duration=5.0, out_path=srt_p)
+    srt_txt = srt_p.read_text(encoding="utf-8")
+    assert "beyond" not in srt_txt and "00:00:05,000" in srt_txt
+    results.append({"id": "REG-05", "name": "cinematic_captions (_END_PUNCT + SRT clamping)", "status": "PASS", "detail": "Clamped at 5.0s, dropped cue past duration"})
+
+    # 7. music_bed.py mood fallbacks
+    assert music_bed.resolve_mood("playful") == "inspiring"
+    assert music_bed.resolve_mood("mystery") == "tension"
+    results.append({"id": "REG-06", "name": "music_bed playful/mystery mood fallbacks", "status": "PASS", "detail": "playful->inspiring, mystery->tension"})
+
+    # 8. Negative tests for cinematic_render.py
+    neg_dir = work_dir / "neg_render"
+    neg_dir.mkdir(parents=True, exist_ok=True)
+    empty_wav = neg_dir / "empty.wav"
+    wavfile.write(empty_wav, 24000, np.zeros(0, dtype=np.int16))
+    try:
+        cinematic_render.probe_decoded_audio(empty_wav)
+        raise AssertionError("Expected ValueError for empty narration")
+    except ValueError as exc:
+        empty_err = str(exc)
+
+    shutil.copy(wav_p, neg_dir / "voice.wav")
+    (neg_dir / "data").mkdir(exist_ok=True)
+    (neg_dir / "data/lines.json").write_text(json.dumps({"duration": 15.0, "lines": [{"i": 0, "text": "test", "start": 0.0, "end": 15.0}]}), encoding="utf-8")
+    try:
+        cinematic_render.load_project_inputs(neg_dir, "highlighter", audio_dur=8.0)
+        raise AssertionError("Expected ValueError for audio duration mismatch")
+    except ValueError as exc:
+        mismatch_err = str(exc)
+
+    (neg_dir / "data/lines.json").write_text(json.dumps({"duration": 8.0, "lines": [{"i": 0, "text": "test", "start": 0.0, "end": 8.0}]}), encoding="utf-8")
+    (neg_dir / "scene_plan.json").write_text(json.dumps({"scenes": [{"start": 0.0, "end": 12.0}]}), encoding="utf-8")
+    try:
+        cinematic_render.load_project_inputs(neg_dir, "highlighter", audio_dur=8.0)
+        raise AssertionError("Expected ValueError for scene plan longer than narration")
+    except ValueError as exc:
+        scene_err = str(exc)
+
+    (neg_dir / "scene_plan.json").write_text(json.dumps({"scenes": [{"start": 0.0, "end": 8.0, "title": "Fail Test"}]}), encoding="utf-8")
+    fail_mp4 = neg_dir / "should_not_exist.mp4"
+    try:
+        cinematic_render.render_project(neg_dir, neg_dir / "voice.wav", fail_mp4, ffmpeg_bin="/bin/false")
+        raise AssertionError("Expected RuntimeError on ffmpeg failure")
+    except RuntimeError as exc:
+        ffmpeg_err = str(exc)
+    assert not fail_mp4.exists(), "Partial MP4 must not exist after FFmpeg failure"
+    results.append({
+        "id": "NEG-04..07",
+        "name": "cinematic_render negative tests (empty, mismatch, scene>audio, ffmpeg fail)",
+        "status": "PASS",
+        "detail": {"empty": empty_err, "mismatch": mismatch_err, "scene": scene_err, "ffmpeg": ffmpeg_err[:80]},
+    })
+
+    # 9. Gemini Runtime E2E 6.0s Roman Hinglish Video Render (1080x1920 @ 30 FPS)
+    tracemalloc.start()
+    rp = work_dir / "render_roman_hinglish"
+    if rp.exists():
+        shutil.rmtree(rp)
+    (rp / "audio").mkdir(parents=True)
+    dur = 6.0
+    make_synthetic_narration(rp / "audio/narration.wav", duration=dur)
+    (rp / "script.json").write_text(
+        json.dumps({"lines": [{"text": TEST_CASES["Test A"]}, {"text": TEST_CASES["Test B"]}]}, indent=2),
+        encoding="utf-8",
+    )
+    (rp / "scene_plan.json").write_text(
+        json.dumps({
+            "style": "cinematic",
+            "duration": dur,
+            "scenes": [
+                {"start": 0.0, "end": 3.0, "title": "System Alert", "beat": "reveal", "emotion": "curiosity"},
+                {"start": 3.0, "end": 6.0, "title": "Sleep Paralysis", "transition": "wipe", "emotion": "mystery"},
+            ],
+        }, indent=2),
+        encoding="utf-8",
+    )
+    subprocess.run([sys.executable, str(SCRIPTS_DIR / "hindi_timing.py"), str(rp), "--audio", str(rp / "audio/narration.wav")], check=True)
+    subprocess.run([sys.executable, str(SCRIPTS_DIR / "audio_pipeline.py"), "--project", str(rp), "--mood", "mystery"], check=True)
+    r_res = cinematic_render.render_project(
+        rp, rp / "audio/mix.wav", rp / "out/final.mp4", style="highlighter", look="charcoal", width=1080, height=1920, fps=30, srt_out=rp / "out/captions.srt"
+    )
+    subprocess.run([
+        sys.executable, str(SCRIPTS_DIR / "qa_frames.py"),
+        str(rp / "out/final.mp4"), str(rp / "out/qa_sheet.png"), "0.6", "2.0", "3.6", "5.2"
+    ], check=True)
+    results.append({"id": "E2E-ROMAN-HINGLISH", "name": "1080x1920 @ 30fps Roman Hinglish render", "status": "PASS", "detail": r_res})
+
+    _, peak_mem = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    summary = {"peak_python_traced_mb": round(peak_mem / (1024 * 1024), 2), "results": results}
+    (work_dir / "regression_results.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    return summary
+
+
+if __name__ == "__main__":
+    out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(tempfile.mkdtemp(prefix="sparkedge_reg_"))
+    rep = run_all(out_dir)
+    print(json.dumps(rep, indent=2))
+
