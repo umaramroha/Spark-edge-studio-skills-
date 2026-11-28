@@ -65,17 +65,11 @@ python3 scripts/hindi_timing.py PROJECT --audio audio/narration.wav --cuts "2.4,
 
 ## 4. Audio policy — narration remains master
 
-- **Default: narration only.** Do not generate music or SFX just to fill silence.
-- If no optional audio is requested, the renderer prefers `audio/narration.wav` automatically. To use an approved SFX/music mix, explicitly pass `--audio audio/mix.wav`; a stale mix is never selected over the source narration.
-- If SFX are requested, create/approve `audio/sfx_cues.json` with finite cue times, positive durations, non-negative gains (maximum 4.0) and pan values from -1 to 1, then run:
-
-```bash
-python3 scripts/audio_engine.py --project PROJECT
-```
-
-  This creates `audio/mix.wav`; render using `--audio audio/mix.wav`.
-- If music is explicitly requested/approved, create an original procedural bed at the measured narration duration with `scripts/music_bed.py` or use a user-owned/licensed track. Then run `python3 scripts/audio_engine.py --project PROJECT --music audio/music.wav` and render the resulting mix.
-- `audio_pipeline.py` is an optional orchestration helper. Music is OFF by default; add `--music` only after explicit approval. It can also orchestrate SFX-only jobs without generating a music bed.
+- **Default: narration + relevant SFX; music OFF.** Every narration-led video runs `audio_pipeline.py`. It reads the scene plan and generates restrained SFX cues for visible actions (such as a page turn, object placement, footsteps, door movement or transition). Do not add sounds merely to fill silence.
+- The pipeline always creates `audio/mix.wav` with full narration plus any relevant SFX, without generating music unless the user selects a music mood. Render this approved mix using `--audio audio/mix.wav`; a stale mix is never selected automatically over source narration.
+- Scene plans may include `sfx` events per scene. Each event uses `type`, optional `at` (seconds relative to scene start), `dur`, `gain` and `pan`. Supported Foley approximations include `paper`, `page_turn`, `object_place`, `soft_place`, `footstep`, and `door_creak`; cinematic accents include `whoosh`, `impact`, `heartbeat`, `tick`, `riser`, `pulse`, `shimmer`, and `pop`. Times are validated against the scene and narration duration.
+- These built-in Foley effects are procedural approximations, not real field recordings. When a highly authentic object sound is essential, use a user-provided or properly licensed recording.
+- **Music is a separate opt-in choice.** Available moods: `documentary` (neutral cinematic), `tension` (mystery/suspense), `calm` (soft/emotional), and `inspiring` (hopeful/energetic). Only after the user selects a mood, run `audio_pipeline.py --music --mood <selected-mood>` or mix a user-owned/licensed track. Never enable music by default.
 - Never trim, speed up or time-stretch narration to fit footage, SFX, music or a brand overlay.
 
 ## 5. Render with the existing SparkEdge renderer
