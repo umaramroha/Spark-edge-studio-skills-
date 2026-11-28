@@ -39,3 +39,13 @@ Keep source files unchanged. Copy approved binary assets into the final package 
 - Existing `scripts/brand_overlay.py` remains the implementation; it composites optional PNG watermark and explicitly approved GIF/MP4 windows after the base render, ignores animation audio, and verifies duration/resolution/audio codec.
 - Synthetic regression coverage exists in `scripts/test_regression_suite.py` for watermark plus two approved synthetic MP4 animation windows. This does **not** validate the actual Dropbox artwork or the actual Dropbox GIF/MP4 files.
 - Actual binary transfer, visual inspection of the supplied animations, and Gemini runtime verification remain pending.
+
+
+## Media intake improvements (Part 4)
+
+- Updated `scripts/media_intake.py` to apply EXIF orientation to still images and preserve complete image frames in thumbnails/contact sheets (letterboxing rather than center-cropping).
+- Inventory now separates supported media processing failures (`error_count`) from unsupported extensions (`ignored_count`, `ignored_files`).
+- Extended `scripts/test_regression_suite.py` with synthetic tall-image edge-marker checks and unsupported-file reporting assertions.
+- Updated the scripts README and Master Skill intake instructions.
+- Automated semantic scene selection remains an active multimodal-model task after contact-sheet inspection; the Python helper does not claim to understand scene meaning. Continuous subject tracking is not implemented.
+- Awaiting the new GitHub Actions regression run; actual Gemini runtime verification and inspection of the user's Dropbox-supplied animation/video binaries remain outstanding.
