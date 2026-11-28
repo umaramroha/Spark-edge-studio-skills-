@@ -109,6 +109,15 @@ def make_sfx_track(cues, duration, out):
     wavfile.write(out, SR, np.int16(np.clip(mix, -1, 1)*32767))
 
 
+def narration_master_duration(voice_duration: float, declared_duration: float | None = None) -> float:
+    """Return the measured narration duration; cue metadata can never extend it."""
+    if not math.isfinite(voice_duration) or voice_duration <= 0:
+        raise ValueError(f"Invalid narration duration: {voice_duration!r}")
+    if declared_duration is not None and (not math.isfinite(declared_duration) or declared_duration < 0):
+        raise ValueError(f"Invalid declared cue duration: {declared_duration!r}")
+    return float(voice_duration)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--project", required=True)
@@ -128,8 +137,9 @@ def main():
         cues = data.get("cues", [])
         if not isinstance(cues, list): raise SystemExit("sfx_cues.json: 'cues' must be a list")
         declared = float(data.get("duration", voice_dur))
-        # Narration is the master: never shorten it to fit cue metadata.
-        duration = max(voice_dur, declared)
+        # Narration is the sole duration master. Longer cue metadata is ignored;
+        # individual SFX are clipped by make_sfx_track to the narration boundary.
+        duration = narration_master_duration(voice_dur, declared)
     sfx = project / "audio/sfx.wav"
     make_sfx_track(cues, duration, sfx)
     out = (project / a.out).resolve(); out.parent.mkdir(parents=True, exist_ok=True)
