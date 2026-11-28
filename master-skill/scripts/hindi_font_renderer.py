@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Latin-only Pillow text renderer for Roman Hinglish and English captions.
+"""Pillow caption fonts for Latin, Devanagari Hindi and mixed-script text.
 
-Discovers system Latin fonts at runtime via fc-match (never bundles .ttf/.otf files):
-  - Regular & Bold: Noto Sans
-
-No Devanagari font or Pillow RAQM dependency is required.
-Verifies actual Unicode cmap glyph coverage via fontTools before rendering.
+LatinFontRenderer keeps a verified Noto Sans Latin path. DualFontRenderer adds
+Noto Sans Devanagari + Pillow RAQM shaping for Hindi and mixed captions. Fonts
+are discovered at runtime; no font binaries are bundled.
 """
 from __future__ import annotations
 
