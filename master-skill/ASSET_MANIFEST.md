@@ -29,3 +29,13 @@ Dropbox metadata was re-checked on 2026-11-28 for all six logo/wordmark/watermar
 At render time, copy only verified, role-approved assets into the project-local `branding/` folder (or use an already mounted Dropbox folder). Do not assume a Gemini runtime can access the connected Dropbox account directly. If binary assets are unavailable in the runtime, skip branding overlays and render the base video; report the missing filenames instead of creating substitutes.
 
 Keep source files unchanged. Copy approved binary assets into the final package only after their exact role and integrity are verified. The video-generation Skill must fall back to the static master logo from this later branding package if an animation is unavailable. Never substitute a newly generated or recolored logo.
+
+
+## Branding module integration (Part 3)
+
+- Added `master-skill/BRANDING_MODULE.md`: standalone workflow, source-of-truth asset roles, animation approval gate, project staging layout, render command and QA checklist.
+- Added `master-skill/brand_config.example.json`: safe default with watermark disabled and no animations.
+- Linked the guide/config from the Master Skill and scripts README.
+- Existing `scripts/brand_overlay.py` remains the implementation; it composites optional PNG watermark and explicitly approved GIF/MP4 windows after the base render, ignores animation audio, and verifies duration/resolution/audio codec.
+- Synthetic regression coverage exists in `scripts/test_regression_suite.py` for watermark plus two approved synthetic MP4 animation windows. This does **not** validate the actual Dropbox artwork or the actual Dropbox GIF/MP4 files.
+- Actual binary transfer, visual inspection of the supplied animations, and Gemini runtime verification remain pending.
