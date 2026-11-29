@@ -1,0 +1,7 @@
+# SparkEdge Master Skill — tested Python runtime baseline.
+# Requires Python 3.11+. Pillow must include RAQM for Devanagari captions.
+# These exact versions passed GitHub Actions on Python 3.11.
+numpy==2.4.6
+Pillow==13.0.0
+scipy==1.17.1
+fonttools==4.69.1
