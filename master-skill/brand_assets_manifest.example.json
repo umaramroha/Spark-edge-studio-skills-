@@ -2,7 +2,7 @@
   "version": 1,
   "source": "User-supplied SPARKEDGE_BRANDING_ASSETS_v1.zip, extracted and checked against the six Dropbox block-based content hashes and byte sizes on 2026-11-29",
   "branding_root": "PROJECT/branding",
-  "note": "All six static PNG source files have been independently verified against the expected byte sizes and Dropbox block-based content hashes. This manifest describes those source originals only; they are not yet present in the GitHub repository. The four current approved motion assets are stored under assets/branding/ and probed by scripts/verify_brand_media.py.",
+  "note": "All six static PNG source files are present in the GitHub repository under assets/logo/ and assets/watermark/. Their uploaded byte sizes match the expected source sizes; source originals were independently checked against Dropbox block-based content hashes before upload. The four current approved motion assets are stored under assets/branding/ and probed by scripts/verify_brand_media.py.",
   "assets": [
     {
       "file": "logo/SPARKEDGE_MASTER_ORIGINAL.png",
