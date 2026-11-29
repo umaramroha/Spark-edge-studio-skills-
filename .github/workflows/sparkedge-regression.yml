@@ -61,3 +61,55 @@ jobs:
       - name: Run regression suite
         run: |
           python master-skill/scripts/test_regression_suite.py "$RUNNER_TEMP/sparkedge-regression"
+      - name: Build upload-ready Master Skill package
+        run: |
+          set -euo pipefail
+          package_root="$RUNNER_TEMP/sparkedge-package"
+          mkdir -p "$package_root/sparkedge-studio"
+          cp -a master-skill/. "$package_root/sparkedge-studio/"
+          cat > "$package_root/sparkedge-studio/PACKAGE_README.md" <<'EOF'
+          # SparkEdge Studio — Master Skill Package
+
+          This is the supported, consolidated SparkEdge Studio Skill. The entry point is
+          `SKILL.md`. Keep the entire folder structure intact when installing it.
+
+          ## Included
+          - Master Skill instructions, production workflow and documentation
+          - Python helper scripts and pinned `requirements.txt`
+          - Six supplied static logo/watermark PNGs
+          - Four user-approved motion assets
+          - Third-party notices required by the adapted caption code
+
+          ## Not included
+          - The preserved original Skill (kept separately in the repository)
+          - Separate source/reference packages, including the Faceless package whose
+            source redistribution licence/provenance remains unverified
+          - System fonts, FFmpeg, FFprobe, Python or other system executables
+
+          ## Runtime requirements
+          See `DEPENDENCIES.md`. The supported baseline is Python 3.11+, Pillow with
+          RAQM, Noto Sans + Noto Sans Devanagari, Fontconfig, FFmpeg/FFprobe with
+          libx264 and AAC. Do not install packages or download assets in Gemini
+          without the user's explicit approval.
+
+          ## Before production
+          Run the documented dependency preflight and regression checks in an
+          approved environment. The package has passed repository CI, but has not
+          yet been run in the user's Gemini runtime. Do not treat CI as Gemini
+          end-to-end verification. Actual Gemini runtime testing and final MP4
+          visual/audio review are intentionally deferred until the complete package
+          is uploaded by the user.
+          EOF
+          cd "$package_root"
+          zip -qr "$GITHUB_WORKSPACE/SparkEdge-Studio-Master-Skill.zip" sparkedge-studio
+          cd "$GITHUB_WORKSPACE"
+          sha256sum SparkEdge-Studio-Master-Skill.zip > SparkEdge-Studio-Master-Skill.zip.sha256
+      - name: Upload Master Skill package artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: SparkEdge-Studio-Master-Skill
+          path: |
+            SparkEdge-Studio-Master-Skill.zip
+            SparkEdge-Studio-Master-Skill.zip.sha256
+          if-no-files-found: error
+          retention-days: 90
