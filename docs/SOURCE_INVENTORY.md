@@ -1,6 +1,6 @@
 # Source Inventory — Verified Repository State
 
-Last reconciled: 2026-11-28 against GitHub `main`.
+Last reconciled: 2026-11-29 against GitHub `main`.
 
 ## Preserved baseline
 

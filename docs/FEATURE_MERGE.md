@@ -1,6 +1,6 @@
 # SparkEdge Master Skill — Feature Merge Record
 
-Updated: 2026-11-28
+Updated: 2026-11-29 (documentation status reconciliation)
 
 ## Sources compared
 
