@@ -34,6 +34,17 @@ Last verified: 2026-11-28 (Dropbox ↔ GitHub file-by-file comparison)
 
 Total staged source files: 169 (124 Faceless Shorts + 45 Cinematic Skill), excluding this status report.
 
+## Additional user-required reference — PENDING
+
+Repository: https://github.com/hassancs91/claude-faceless-shorts-creator
+
+- User has explicitly asked that this repository be used as a reference for SparkEdge.
+- Public repo identity and README inspected. It is a different project from the six-style local-Kokoro/Whisper package already staged at `source-packages/faceless-shorts/`; do not describe the staged package as a customization of this repository.
+- Upstream architecture: three production tracks — Remotion/TSX, fal.ai generative video, and Vox-style collage; ElevenLabs voice with word-level timestamps; frame-by-frame phone-scale QA; library-first SFX and optional music.
+- Upstream repository includes an MIT License. Preserve its copyright and permission notice for any copied/adapted code. Review individual media/catalog provenance before reusing bundled media.
+- **Status: PENDING — required source review and selective SparkEdge adaptation not yet performed.** Evaluate useful skill instructions, beat grammar, Remotion authoring safeguards, caption timing, SFX selection/mixing, QA and reusable project patterns. Port only what fits the existing SparkEdge Master Skill and target Gemini runtime; do not assume Claude Code, ElevenLabs, fal.ai, Remotion or Node dependencies are available in Gemini.
+- Preserve existing SparkEdge renderer, Hindi/Devanagari support, audio-duration master rule, selected music-only-on-request policy, approved brand assets and no-preview workflow. Any proposed renderer/dependency change must be tested and approved before integration.
+
 ## Not yet imported
 
 The GitHub staging folders are **not byte-for-byte copies** of the extracted Dropbox folders. A fresh path-by-path comparison found 63 Faceless Shorts files and 5 Cinematic Skill files not staged:
