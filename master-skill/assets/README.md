@@ -19,16 +19,19 @@ See [branding/README.md](branding/README.md) for the approved-asset usage rules.
 
 ## Original static brand assets
 
-The supplied branding ZIP was inspected and contained these original PNG assets:
+All six original PNG assets from the supplied branding ZIP are now present in this repository:
 
+**Logo**
 - `logo/SPARKEDGE_MASTER_ORIGINAL.png`
 - `logo/SPARKEDGE_MASTER_TRIMMED.png`
 - `logo/SPARKEDGE_LIGHTNING_ICON.png`
 - `logo/SPARKEDGE_WORDMARK.png`
+
+**Watermarks**
 - `watermark/SPARKEDGE_WATERMARK_420.png`
 - `watermark/SPARKEDGE_ICON_WATERMARK_256.png`
 
-All six PNGs were re-extracted from the supplied ZIP and each file's size plus Dropbox block-based content hash matched the existing manifest exactly. Their source integrity is verified. They are **not yet committed into this repository**, so do not assume the `logo/` or `watermark/` paths exist in a GitHub checkout.
+The uploaded GitHub files have been checked for exact expected byte sizes against the supplied source manifest. The source ZIP extraction was previously verified using its Dropbox block-based content hashes. GitHub's PNG blob SHAs are recorded by the repository itself; these are Git object hashes, not Dropbox content hashes.
 
 ## Identity and editing rules
 
@@ -44,4 +47,4 @@ All six PNGs were re-extracted from the supplied ZIP and each file's size plus D
 - `Gemini_Generated_Gif_npeunnpeunnpeunn.gif` and `video_20261128_000538.mp4` are superseded interim assets. Do not select them when the current approved files are available.
 - `SPARKEDGE_ELECTRIC_LOGO_REVEAL_PREVIEW-1.gif` was explicitly rejected by the user. Never use it in production.
 
-**Status:** The four current approved motion assets are committed under `branding/`. The six original static PNG assets have been inspected in the supplied ZIP but must be committed separately before this manifest can mark them as repository files.
+**Status:** All four current approved motion assets and all six original static PNG assets are present in the repository. Repository presence and byte sizes have been checked. Final render-level verification remains reserved for Part 6.
