@@ -78,11 +78,13 @@ python3 scripts/test_hindi_render.py
 
 Then render:
 
+Run the unified audio pipeline first (Section 4), then render with its mix so the approved action-matched SFX are present:
+
 ```bash
-python3 scripts/cinematic_render.py --project PROJECT --audio audio/narration.wav --out out/final.mp4 --srt out/captions.srt --size 1080x1920 --fps 30
+python3 scripts/cinematic_render.py --project PROJECT --audio audio/mix.wav --out out/final.mp4 --srt out/captions.srt --size 1080x1920 --fps 30
 ```
 
-If an approved SFX/music mix was created, replace `audio/narration.wav` with `audio/mix.wav`. The renderer accepts an optional `media_clips.json`; supplied clip audio is ignored and the selected audio track remains the sole audio master. The implementation supports per-segment static focal points, not continuous tracking.
+For an intentionally narration-only edit, pass `audio/narration.wav` explicitly instead. The renderer accepts an optional `media_clips.json`; supplied clip audio is ignored and the selected audio track remains the sole audio master. The implementation supports per-segment static focal points, not continuous tracking.
 
 ## 6. Optional branding
 
