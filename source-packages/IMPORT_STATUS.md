@@ -34,16 +34,16 @@ Last verified: 2026-11-28 (Dropbox ↔ GitHub file-by-file comparison)
 
 Total staged source files: 169 (124 Faceless Shorts + 45 Cinematic Skill), excluding this status report.
 
-## Additional user-required reference — PENDING
+## Additional user-required reference — REVIEWED (read-only)
 
 Repository: https://github.com/hassancs91/claude-faceless-shorts-creator
 
-- User has explicitly asked that this repository be used as a reference for SparkEdge.
-- Public repo identity and README inspected. It is a different project from the six-style local-Kokoro/Whisper package already staged at `source-packages/faceless-shorts/`; do not describe the staged package as a customization of this repository.
-- Upstream architecture: three production tracks — Remotion/TSX, fal.ai generative video, and Vox-style collage; ElevenLabs voice with word-level timestamps; frame-by-frame phone-scale QA; library-first SFX and optional music.
-- Upstream repository includes an MIT License. Preserve its copyright and permission notice for any copied/adapted code. Review individual media/catalog provenance before reusing bundled media.
-- **Status: PENDING — required source review and selective SparkEdge adaptation not yet performed.** Evaluate useful skill instructions, beat grammar, Remotion authoring safeguards, caption timing, SFX selection/mixing, QA and reusable project patterns. Port only what fits the existing SparkEdge Master Skill and target Gemini runtime; do not assume Claude Code, ElevenLabs, fal.ai, Remotion or Node dependencies are available in Gemini.
-- Preserve existing SparkEdge renderer, Hindi/Devanagari support, audio-duration master rule, selected music-only-on-request policy, approved brand assets and no-preview workflow. Any proposed renderer/dependency change must be tested and approved before integration.
+- User supplied this public repository as an example/reference only. It is not a working repository; do not modify it.
+- It is distinct from the six-style local-Kokoro/Whisper package staged at `source-packages/faceless-shorts/`. Do not describe the staged package as a customization of this reference.
+- Reviewed transferable production ideas: beat-led shot planning, concise narration-grounded caption chunks, visual/character continuity, mobile-safe framing, action-matched SFX with narration priority, and an explicit final-frame QA gate.
+- These compatible directing and workflow ideas are already represented in `master-skill/SKILL.md` (especially sections 3C/3F, 4, 5 and 9) and `master-skill/PRODUCTION_WORKFLOW.md`. The audio workflow also uses the existing SparkEdge SFX pipeline; no second engine was added.
+- The reference repository has an MIT licence, but **no source code, bundled media, Remotion setup, ElevenLabs integration, fal.ai integration or Node dependencies were copied/imported**. No new third-party runtime dependency was introduced. If any code is considered for reuse later, review and retain the upstream MIT notice first; review media/catalog rights separately.
+- **Status: REVIEW COMPLETE — selective workflow adaptation only.** No further import is required for Part 5D. Preserve SparkEdge's existing renderer, Hindi/Devanagari support, narration-duration master rule, music-only-on-request policy, approved brand assets and no-preview workflow.
 
 ## Not yet imported
 
