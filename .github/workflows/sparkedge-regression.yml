@@ -67,6 +67,8 @@ jobs:
           package_root="$RUNNER_TEMP/sparkedge-package"
           mkdir -p "$package_root/sparkedge-studio"
           cp -a master-skill/. "$package_root/sparkedge-studio/"
+          find "$package_root" -type d -name "__pycache__" -prune -exec rm -rf {} +
+          find "$package_root" -type f \( -name "*.pyc" -o -name "*.pyo" \) -delete
           cat > "$package_root/sparkedge-studio/PACKAGE_README.md" <<'EOF'
           # SparkEdge Studio — Master Skill Package
 
