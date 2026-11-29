@@ -99,11 +99,11 @@ Branding is a separate optional pass. The current approved motion assets are com
 - `intro for shorts.mp4` — 9:16 Shorts intro bumper.
 - `outro for Shorts.mp4` — 9:16 Shorts outro bumper.
 
-The aspect ratios and roles are based on the user's descriptions. Probe actual dimensions, duration, frame rate, codecs and audio streams during final runtime verification before rendering. Do not stretch square assets to 9:16.
+The four motion assets are committed and their dimensions, duration, frame rate, codecs and audio streams have been probed from the repository files. See `assets/branding/README.md` for the verified metadata. These metadata checks do not replace visual or sound-quality review of the finished edit. Do not stretch square assets to 9:16.
 
 ### Static PNG assets
 
-The six original PNG files listed in `brand_assets_manifest.example.json` were inspected inside the supplied ZIP, but are not yet committed in this repository. If those originals are staged into `PROJECT/branding/`, verify their byte identity with:
+All six original PNG assets are committed in the repository under `assets/logo/` and `assets/watermark/`. The manifest lists these six files and their expected identities. When copying them into `PROJECT/branding/`, verify their byte identity with:
 
 ```bash
 python3 scripts/verify_brand_assets.py --root PROJECT/branding --manifest brand_assets_manifest.example.json
@@ -114,8 +114,8 @@ This manifest covers only the six static PNG originals. It does not describe or 
 ### Integration rules and current renderer boundary
 
 - Start with `brand_config.example.json`; keep branding disabled unless the project explicitly selects an approved asset.
-- `brand_overlay.py` supports watermark images and time-windowed animation overlays. It does **not** assemble a true opening or closing bumper.
-- Therefore, do not pass the 9:16 intro/outro MP4s to the overlay script as a substitute for timeline concatenation. Their bumper integration must be implemented and tested as a separate timeline step in the final verification phase.
+- `brand_overlay.py` supports watermark images and time-windowed animation overlays; it does **not** assemble opening or closing bumpers.
+- The separate `branding_timeline.py` script assembles explicitly selected 9:16 intro/outro MP4s as timeline segments. Do not pass these bumpers to `brand_overlay.py` as a substitute for timeline concatenation.
 - The square GIF/MP4 may be used as a time-windowed overlay only when explicitly selected and after its actual media properties are probed. The current square MP4 is 10.027 seconds and includes AAC audio; the overlay path is visual-only and does not mix that audio. The GIF is 3.5 seconds, 720×720, and has an alpha-capable BGRA pixel format.
 
 ### Optional 9:16 intro/outro timeline assembly
@@ -141,7 +141,7 @@ The bumper assembler is covered by synthetic integration tests for intro/main/ou
 python3 scripts/brand_overlay.py --project PROJECT --input out/final.mp4 --out out/final_video.mp4
 ```
 
-If branding is disabled, the deliverable remains `out/final.mp4`. If a supported overlay is enabled, use `out/final_video.mp4` as the final candidate. True intro/outro bumper assembly remains pending until separately implemented and verified.
+If branding is disabled, the deliverable remains `out/final.mp4`. If a supported overlay is enabled, use `out/final_video.mp4` as the overlay candidate. If intro/outro bumpers are selected, use the separately assembled `out/final_branded.mp4` as the bumper candidate; combine overlay and bumper passes only when the intended timeline is explicitly planned and verified.
 
 ## 7. QA and delivery gate
 
@@ -160,4 +160,4 @@ Run the complete synthetic regression suite after code changes:
 python3 scripts/test_regression_suite.py
 ```
 
-The regression suite covers the production Devanagari/mixed caption path, punctuation timing, audio-duration clamping and invalid media-clip ranges. A GitHub Actions pass validates the repository's automated test environment, not the user's current Gemini runtime. The moving-video renderer and branding overlay still require an actual short end-to-end Gemini runtime test. The four current approved motion assets in `assets/branding/` require media-property probing and visual inspection before final timeline integration; the bumper assembly path is not implemented yet. The active multimodal model chooses scenes from inspected contact sheets; the helper scripts do not provide semantic video understanding. Subject tracking is not implemented.
+The regression suite covers the production Devanagari/mixed caption path, punctuation timing, audio-duration clamping and invalid media-clip ranges. A GitHub Actions pass validates the repository's automated test environment, not the user's current Gemini runtime. The moving-video renderer and branding overlay still require an actual short end-to-end Gemini runtime test. The four approved motion assets have passed repository-level media-property probing and the bumper assembler has synthetic integration coverage. Final visual/sound review and an actual end-to-end render using the user's chosen assets remain part of final verification. The active multimodal model chooses scenes from inspected contact sheets; the helper scripts do not provide semantic video understanding. Subject tracking is not implemented.
