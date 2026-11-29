@@ -12,11 +12,11 @@ This manifest records the separate branding package created after the original w
 - `watermark/SPARKEDGE_WATERMARK_420.png` — wordmark watermark; 77,590 bytes.
 - `previews/logo_on_dark.jpg`, `previews/logo_on_light.jpg` — reference previews only; not production logo sources.
 
-## Animation / video files supplied separately
+## Superseded / rejected animation candidates (historical Dropbox inventory)
 
-- `/SPARKEDGE_ELECTRIC_LOGO_REVEAL_PREVIEW-1.gif` — 873,175 bytes; explicitly named preview; do not silently promote it to final intro.
-- `/Gemini_Generated_Gif_npeunnpeunnpeunn.gif` — 1,911,538 bytes; supplied animation; inspect its actual frames and verify role before assigning it to intro/outro.
-- `/video_20261128_000538.mp4` — 43,535,703 bytes; supplied MP4; role (intro, outro, or reusable footage) is not yet verified.
+- `/SPARKEDGE_ELECTRIC_LOGO_REVEAL_PREVIEW-1.gif` — rejected by the user; never use.
+- `/Gemini_Generated_Gif_npeunnpeunnpeunn.gif` — superseded interim selection; do not use in place of the current approved square GIF.
+- `/video_20261128_000538.mp4` — superseded interim selection; do not use in place of the current approved square MP4 or 9:16 intro/outro.
 
 ## Pinned Dropbox content hashes
 
@@ -34,11 +34,11 @@ The following exact Dropbox content hashes and byte sizes were retrieved on 2026
 | Gemini_Generated_Gif_npeunnpeunnpeunn.gif | 1,911,538 | `cd2c2a9a2de12bf59eb4b435ba37d7bfbdad2a8510bcc72cebf5efcd9e06e89f` |
 | video_20261128_000538.mp4 | 43,535,703 | `241a9aa5277275393e3d404f04364b1f631bd76f00caf12b5a20ee55ee1ea0fc` |
 
-## Binary transfer status
+## Historical binary-transfer snapshot (2026-11-28)
 
 The six PNGs are in `/sparkedge_branding_v1/`; the two GIFs and MP4 are in the Dropbox root. These are user-supplied generated brand assets added after the original Skill, not assets inherited from the original Skill.
 
-Dropbox metadata was re-checked on 2026-11-28 for all six logo/wordmark/watermark PNGs above; all six are downloadable PNG files and their exact source sizes are recorded. Their binary contents have **not** yet been committed to GitHub. The available temporary-download route returned URLs, but the working container could not resolve the Dropbox download host, so no placeholder or reconstructed logo file was created. Keep the original Dropbox files as the source of truth until a verified binary transfer succeeds.
+At the time of this 2026-11-28 snapshot, the six PNGs had been verified in Dropbox but had not yet been committed to GitHub because the temporary-download route was unavailable. This is a historical status and is superseded by the current repository status at the end of this manifest. No placeholder or reconstructed logo file was created; the original Dropbox files remain preserved as source archives.
 
 ## Integration rule
 
@@ -53,7 +53,7 @@ Keep source files unchanged. Copy approved binary assets into the final package 
 - Linked the guide/config from the Master Skill and scripts README.
 - Existing `scripts/brand_overlay.py` remains the implementation; it composites optional PNG watermark and explicitly approved GIF/MP4 windows after the base render, ignores animation audio, and verifies duration/resolution/audio codec.
 - Synthetic regression coverage exists in `scripts/test_regression_suite.py` for watermark plus two approved synthetic MP4 animation windows. This does **not** validate the actual Dropbox artwork or the actual Dropbox GIF/MP4 files.
-- The Dropbox originals are now pinned by exact content hash and a local offline verifier is available. Actual binary transfer, visual inspection of the supplied animations, and Gemini runtime verification remain pending.
+- At the time of this 2026-11-28 integration note, binary transfer and motion-asset inspection were pending. The approved assets were subsequently committed to GitHub; final rendered visual/sound review and Gemini runtime verification remain pending.
 
 ## Media intake improvements (Part 4)
 
@@ -61,7 +61,7 @@ Keep source files unchanged. Copy approved binary assets into the final package 
 - Inventory now separates supported media processing failures (`error_count`) from unsupported extensions (`ignored_count`, `ignored_files`).
 - Extended `scripts/test_regression_suite.py` with synthetic tall-image edge-marker checks and unsupported-file reporting assertions.
 - Automated semantic scene selection remains an active multimodal-model task after contact-sheet inspection; the Python helper does not claim to understand scene meaning. Continuous subject tracking is not implemented.
-- GitHub Actions run [46158059572](https://github.com/umaramroha/Spark-edge-studio-skills-/actions/runs/46158059572) completed successfully for the Part 4 code/docs commits. Actual Gemini runtime verification and inspection of the user's Dropbox-supplied animation/video binaries remain outstanding.
+- GitHub Actions run [46158059572](https://github.com/umaramroha/Spark-edge-studio-skills-/actions/runs/46158059572) completed successfully for the Part 4 code/docs commits. At that time, Gemini runtime verification and inspection of the user's Dropbox-supplied animation/video binaries remained outstanding; later asset uploads and metadata checks are recorded in the current status below.
 
 ## Production workflow integration (Part 5)
 
@@ -89,7 +89,30 @@ Keep source files unchanged. Copy approved binary assets into the final package 
 - Clamped SFX/audio mix duration to the measured narration duration; longer cue metadata and SFX tails cannot extend the mix.
 - Added finite-number, timeline and source-media duration validation. Out-of-range selected clips now fail clearly instead of being silently shortened.
 - Added regression coverage for main-pipeline Devanagari/mixed captions and glyph pixels, Hindi timing/manual cuts, audio-duration and SFX cue validation, invalid clip ranges, and Dropbox asset hash/tamper/path checks. Synthetic renders are explicitly not labelled as Gemini runtime E2E.
-- Added `verify_brand_assets.py` and pinned Dropbox content hashes for all six PNGs, both GIFs and the MP4. The verifier is implemented and tested, but the original binaries are not yet staged in GitHub.
+- Added `verify_brand_assets.py` and pinned Dropbox content hashes for the six PNGs and the earlier candidate assets. At the time of this 2026-11-28 note, the originals were not yet staged in GitHub; the six PNGs and four later-approved motion assets were committed afterward.
 - Updated source package counts (169 staged, 68 not staged), corrected inventory documentation, and added `THIRD_PARTY_NOTICES.md` with the full upstream MIT notice.
 - GitHub Actions run [46165692859](https://github.com/umaramroha/Spark-edge-studio-skills-/actions/runs/46165692859) passed on code commit `61fb3d3dc0cb06858f63d565dccf3ee64250974f`, including dependency/font checks, compilation and the expanded regression suite. Subsequent edits are documentation-only and trigger their own CI run.
 - Actual Gemini runtime and Dropbox binary inspection remain external verification gates.
+
+
+## Current repository status (2026-11-29)
+
+The latest approved branding assets have since been committed under `master-skill/assets/`:
+
+**Six static PNGs**
+- `assets/logo/SPARKEDGE_MASTER_ORIGINAL.png`
+- `assets/logo/SPARKEDGE_MASTER_TRIMMED.png`
+- `assets/logo/SPARKEDGE_LIGHTNING_ICON.png`
+- `assets/logo/SPARKEDGE_WORDMARK.png`
+- `assets/watermark/SPARKEDGE_WATERMARK_420.png`
+- `assets/watermark/SPARKEDGE_ICON_WATERMARK_256.png`
+
+**Four current approved motion assets**
+- `assets/branding/Sparkedge logo 1 . 1 video.mp4` — square 1:1 logo animation.
+- `assets/branding/Spark edge GIF.gif` — square 1:1 animated logo.
+- `assets/branding/intro for shorts.mp4` — 9:16 Shorts intro.
+- `assets/branding/outro for Shorts.mp4` — 9:16 Shorts outro.
+
+The six PNGs are checked against the pinned source manifest by `scripts/verify_brand_assets.py`. The four motion files have repository-level FFprobe metadata records in `assets/branding/README.md`; metadata checks do not constitute frame-by-frame visual or sound-quality approval. The square assets must not be stretched into 9:16 bumpers. The dedicated 9:16 intro/outro are assembled as timeline segments by `scripts/branding_timeline.py`; square GIF/MP4 logo assets may be selected as visual overlays through `scripts/brand_overlay.py`.
+
+The approved binary files are present in GitHub, but they still need to be copied into the active Gemini project workspace through a verified path when a production job runs. Final visual/sound review of a finished branded render and actual Gemini end-to-end verification remain Part 6 tasks. `original/SKILL.md` remains unchanged.

@@ -19,18 +19,18 @@ Updated: 2026-11-28
 - Style routing guidance for Notebook, Inside Out, Stick Story, Paper Atlas, Night File and Tall Tale, while treating 3D renderers as optional until dependencies and a short render are verified.
 - Safe fallback to the existing SparkEdge renderer or verified Pillow/NumPy/FFmpeg workflow.
 - Gemini audio rule: music off by default; music only on explicit request. SFX are selective, not automatic decoration. Preserve full narration duration.
-- AI-generated clip overlay is explicitly marked optional/unverified until a real end-to-end test succeeds.
+- Supplied/generated moving-clip compositing is implemented and covered by synthetic regression tests, but remains unverified in the actual Gemini runtime; semantic scene selection is performed by the active multimodal model and continuous subject tracking is not implemented.
 
 ## Explicitly excluded / gated
 
 - Cinematic Film's Skia engine and Wikimedia downloader: incompatible with the previously audited runtime/network restrictions and landscape-first composition.
 - Imported Playwright/Chromium/Three.js/3D capture paths: not required; use only after runtime/dependency checks and a successful short render.
 - English-only Whisper/Kokoro assumptions, unverified Hindi voice quotas, and YouTube upload automation: not imported.
-- AI clip overlay: not represented as implemented.
-- No fonts or binary brand assets were added by this text-only feature merge. Original logo and branding assets remain governed by the separate asset manifest and must be integrated without redesign.
+- Automated semantic clip selection and continuous subject tracking: not implemented by the Python helpers; model-assisted selection is required after contact-sheet inspection.
+- This text-only feature-merge step did not add fonts or binary brand assets. The six static PNGs and four current approved motion assets were subsequently committed separately under `master-skill/assets/`; see the current Asset Manifest and branding READMEs.
 
 ## Verification status
 
 - GitHub Master Skill text updated and committed.
 - This is a documentation/workflow integration, not proof that every referenced visual style engine runs in Gemini.
-- Full faceless ZIP extraction, branding binary asset commit, MP4 role inspection and final Gemini end-to-end runtime test remain outstanding.
+- Full faceless ZIP extraction and actual Gemini end-to-end runtime verification remain outstanding. The four approved motion assets have since been committed and assigned roles; repository metadata probes do not replace final visual/sound QA.

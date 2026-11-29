@@ -201,68 +201,27 @@ Run the normal `cinematic_render.py` command after creating the manifest. Keep e
 
 ## 8. Branding
 
-The SparkEdge branding package was created and supplied after the original working Skill; it is a separate brand layer, not part of the original Skill. Use the newly approved Dropbox brand master as the source of identity. That brand master is immutable: never redraw, recolor, distort, replace, or generate a substitute. Keep the supplied yellow/orange lightning bolt, red SPARK, cyan EDGE, and dark-background treatment intact. Use the provided wordmark/icon/watermark variants for their intended roles; do not improvise new brand colors.
+The SparkEdge branding layer was supplied after the original working Skill. It is separate from `original/SKILL.md`; never fold it into or replace the preserved original. Keep the approved master artwork immutable: do not redraw, recolor, distort, overwrite or invent brand elements. Preserve the supplied yellow/orange lightning bolt, red SPARK and cyan EDGE identity.
 
-Brand assets are separate from the video engine and are optional/configurable per project:
-- Newly created brand master and its approved wordmark/icon variants (separate from the original Skill).
-- Short intro/logo-reveal asset, only when it does not delay the opening hook.
-- Channel watermark, subtle and inside the safe area.
-- Approved GIF/animation asset where appropriate.
-- Outro with the approved logo/name and optional CTA.
+The approved binary assets are committed in this repository:
+- Static PNGs: `assets/logo/` and `assets/watermark/` (six originals; see `assets/README.md` and `ASSET_MANIFEST.md`).
+- Four current approved motion assets: `assets/branding/Sparkedge logo 1 . 1 video.mp4` (square 1:1 logo animation), `assets/branding/Spark edge GIF.gif` (square 1:1 animated logo), `assets/branding/intro for shorts.mp4` (9:16 intro bumper) and `assets/branding/outro for Shorts.mp4` (9:16 outro bumper). See `assets/branding/README.md` for probed media properties.
 
-Default to no intro if it weakens the first 1–2 seconds. Keep the main narration and visuals full-length; brand elements must never shorten the voiceover. If an animation asset is unavailable or fails, use the exact static master logo from the new branding package. Never use a preview GIF as the final intro unless it has been explicitly approved as the production asset.
+Branding is optional and must serve the edit:
+- Use the static PNGs as supplied, preserving aspect ratio and byte-identical source files.
+- Use the dedicated 9:16 intro/outro only as optional timeline bumpers through `scripts/branding_timeline.py`. They are not overlays. Bumper audio is silent by default; `--include-bumper-audio` is an explicit opt-in. Selected bumpers extend the output duration; keep the complete narration and check the final target length and pacing.
+- The square MP4/GIF are square logo assets, not Shorts bumpers. If selected, they may be used as timed visual overlays through `scripts/brand_overlay.py`; do not stretch them to 9:16. The overlay path ignores animation audio and preserves the base narration audio.
+- A watermark is optional and should remain subtle, inside safe zones and clear of captions/controls. Do not automatically stack every logo/animation asset in one video.
 
-### Branding asset staging
+### Runtime staging
 
-The Dropbox branding package is separate from the original Skill. At render time, first check whether the assets are already available in the project workspace under `PROJECT/branding/` or the supplied Dropbox-mounted path. Do not assume Gemini has a live Dropbox connector. If the files are not present, finish the base video without invented branding and report exactly which files are missing; do not stop the whole video job or ask the user to edit the footage manually.
+The repository contains the approved binaries, but the active Gemini session may not automatically have this repository mounted. Copy only the required files into the project-local `PROJECT/branding/` folder using an available verified path. Do not assume a live Dropbox or GitHub connection. If an asset is not actually present in the active workspace, render the base video without that branding and report the missing filename; never create a substitute.
 
-Expected static files include `SPARKEDGE_MASTER_ORIGINAL.png`, `SPARKEDGE_MASTER_TRIMMED.png`, `SPARKEDGE_WORDMARK.png`, `SPARKEDGE_LIGHTNING_ICON.png`, `SPARKEDGE_WATERMARK_420.png` and `SPARKEDGE_ICON_WATERMARK_256.png`. The two non-preview animation/video files still need visual inspection before assigning intro/outro roles. `SPARKEDGE_ELECTRIC_LOGO_REVEAL_PREVIEW-1.gif` is preview-only and must remain disabled unless explicitly approved as final.
+Start from `brand_config.example.json`; branding is disabled by default. Each animation overlay entry must explicitly set `approved: true`. The 9:16 bumper assembler is a separate timeline operation and must be used only when the user/project has selected an intro or outro.
 
-### Optional branding overlays
+Never use `SPARKEDGE_ELECTRIC_LOGO_REVEAL_PREVIEW-1.gif`; the user explicitly rejected it. The earlier `Gemini_Generated_Gif_npeunnpeunnpeunn.gif` and `video_20261128_000538.mp4` are superseded and must not replace the four currently approved assets.
 
-The standalone implementation guide is `BRANDING_MODULE.md`; start from `brand_config.example.json` (branding disabled by default). Keep this module separate from `original/SKILL.md` and the base renderer. The guide records asset roles, staging, animation approval, and final QA.
-
-After the base render, use `brand_overlay.py` with a project-local `brand_config.json` to add the supplied PNG watermark and, when visually verified and approved, a short GIF/MP4 logo animation over the opening hook or ending. This is an overlay, not a separate inserted segment: it must preserve the original narration audio and total video duration.
-
-Example configuration:
-
-```json
-{
-  "watermark": {
-    "file": "branding/SPARKEDGE_WATERMARK_420.png",
-    "height": 96,
-    "opacity": 0.78,
-    "position": "bottom-right",
-    "margin": 48
-  },
-  "animations": [
-    {
-      "file": "branding/approved_intro.gif",
-      "start": 0.0,
-      "end": 1.8,
-      "height": 480,
-      "position": "center",
-      "approved": true
-    },
-    {
-      "file": "branding/approved_outro.mp4",
-      "start": 26.0,
-      "end": 29.0,
-      "height": 480,
-      "position": "center",
-      "approved": true
-    }
-  ]
-}
-```
-
-Run:
-
-```bash
-python scripts/brand_overlay.py --project PROJECT --input out/final.mp4 --out out/final_video.mp4
-```
-
-The `animations` array supports separate approved intro and outro overlays in one pass; the older single `animation` object remains supported for backward compatibility. Each animation must set `approved: true` and a time range inside the rendered video. Supported positions: `top-left`, `top-right`, `bottom-left`, `bottom-right`, `center`. Keep the preview-named electric reveal GIF disabled unless explicitly approved. Do not guess the role of the other supplied GIF/MP4: inspect the actual asset first. If a brand file is unavailable, omit that overlay; never fabricate or redraw the logo.
+Repository-level file presence, integrity checks and FFprobe metadata do not constitute frame-by-frame visual or sound-quality approval. Final rendered visual/sound QA and actual Gemini runtime verification remain required before production sign-off.
 
 ## 9. QA and delivery
 
