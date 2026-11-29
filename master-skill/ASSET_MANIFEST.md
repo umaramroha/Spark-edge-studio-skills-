@@ -2,7 +2,7 @@
 
 This manifest records the separate branding package created after the original working Skill. The logo was not part of the original Skill; it is a later brand addition. The newly supplied brand master is immutable.
 
-**Historical phase note:** The Part 3, Part 5 and Part 6 labels in the dated sections below refer to an earlier repository-audit sequence. They do not mean the current six-part work plan is complete. Under the current plan, Part 5 (A–E) is in progress and the current Part 6 final independent verification is still pending.
+**Phase status (2026-11-29):** The dated Part 3/5/6 labels below refer to earlier repository-audit milestones. Under the current six-part plan, Part 5 (5A–5E) is complete. Part 6 final independent verification is now underway; actual Gemini runtime execution and final rendered-video visual/audio review remain open until those tests are completed.
 
 ## Newly created brand identity files (Dropbox source: `/sparkedge_branding_v1/`)
 
