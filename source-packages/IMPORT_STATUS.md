@@ -68,5 +68,5 @@ The 45 vendor files are intentionally not copied yet: the Three.js/WebGL render 
 
 1. Import remaining per-style source/data files and assets only through a verified safe transfer path.
 2. Audit remaining per-style engines for dependencies, execution assumptions, aspect ratio, rights/licensing and audio timing.
-3. Integrate only compatible directing and production features into `master-skill/SKILL.md`; do not replace its working foundation.
+3. **Complete for Part 5D:** compatible directing and production ideas from the separately supplied GitHub reference are already reflected in the Master Skill/runbook; no engine or dependency import is needed.
 4. Run controlled tests before marking any imported renderer as available.
