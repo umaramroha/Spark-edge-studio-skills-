@@ -12,6 +12,14 @@ The Faceless Shorts source package is staged separately and its README describes
 
 No blanket MIT, Apache or other open-source licence is asserted for the user-supplied SparkEdge Skill, logo, branding media or other user-owned material.
 
+## Newly identified upstream reference — pending integration review
+
+The user supplied https://github.com/hassancs91/claude-faceless-shorts-creator for comparison. Its public repository contains an explicit MIT License (copyright (c) 2026 Hasan Aboul Hasan), which permits use, modification and redistribution subject to retaining the copyright and permission notice. The README describes three tracks (Remotion/TSX, fal.ai generative video, and Vox-style collage), ElevenLabs word-timed narration, phone-scale frame QA, and library-first SFX/music.
+
+**Identity check:** this is **not the same source package** currently staged at `source-packages/faceless-shorts/`. The staged package describes six styles (Deep Dive 3D, Night File 3D, Inside Out, Stick Story, Paper Atlas, Tall Tale 3D), local Kokoro voice and Whisper timing, and a headless-Chrome/FFmpeg renderer. Its files and architecture do not match the newly supplied repository's Remotion/ElevenLabs/fal.ai structure. There is therefore no evidence that the current staged package was customized from this exact GitHub repository.
+
+**Required next step:** keep this repository as a required SparkEdge reference candidate and mark its adaptation as **PENDING**. Inspect its skills, reusable code patterns, QA, caption timing, sound design and project structure against the existing SparkEdge/Gemini workflow; selectively adapt compatible improvements while preserving SparkEdge's working renderer, Hindi/Hinglish support, narration-duration rules, approved branding and no-preview policy. Do not wholesale replace the current engine or assume Claude Code/ElevenLabs/fal.ai dependencies are available in Gemini. Retain the MIT notice for any code copied or adapted. Check the provenance/licence of bundled media individually before reusing those assets.
+
 ## Findings
 
 | Component | Evidence checked | Status | Handling |
