@@ -1,6 +1,6 @@
 # SparkEdge Studio — Supporting Workflow Scripts
 
-This directory contains the retained and added helper modules for the Master Skill. The original SparkEdge rendering workflow remains the foundation; it has not been replaced. For the full project layout, execution order, commands and QA gate, see [`../PRODUCTION_WORKFLOW.md`](../PRODUCTION_WORKFLOW.md).
+This directory contains the retained and added helper modules for the Master Skill. The original SparkEdge rendering workflow remains the foundation; it has not been replaced. For the full project layout, execution order, commands and QA gate, see [`../PRODUCTION_WORKFLOW.md`](../PRODUCTION_WORKFLOW.md). The supported runtime dependency contract is in [`../DEPENDENCIES.md`](../DEPENDENCIES.md), with pinned Python packages in [`../requirements.txt`](../requirements.txt).
 
 ## Included modules
 
@@ -17,7 +17,8 @@ This directory contains the retained and added helper modules for the Master Ski
 | `word_timing.py` | Word/phrase timing helper |
 | `hindi_timing.py` | Hindi/Hinglish timing estimation helper; estimates are not verified forced alignment |
 | `check_script.py` | Script validation helper |
-| `render_reel.py` | Reel rendering entry/helper |
+| `check_dependencies.py` | Preflight for Python packages, Pillow RAQM, fonts, FFmpeg/FFprobe and export encoders |
+| `render_reel.py` | Retained legacy HTML-canvas renderer; requires optional Playwright + Chromium and is not part of the core supported renderer |
 | `media_intake.py` | Inventories supplied video/GIF/still media, extracts sample frames and creates a contact sheet |
 | `brand_overlay.py` | Adds optional PNG watermark and approved timed GIF/MP4 visual overlays |
 | `branding_timeline.py` | Assembles explicitly selected 9:16 intro/outro MP4s as separate timeline segments |
@@ -28,13 +29,14 @@ This directory contains the retained and added helper modules for the Master Ski
 | `test_branding_timeline.py` | Synthetic tests for intro/main/outro assembly and audio retention |
 | `test_regression_suite.py` | Regression checks for the cinematic/Hindi/audio/media workflow |
 
-There are 21 Python files in this directory, including production helpers, verification utilities and tests.
+There are 22 Python files in this directory, including production helpers, verification utilities and tests.
 
 ## Important operating notes
 
 - These files include preserved source helpers and later project additions. Source copies remain separate where applicable.
 - Do not assume every script is a standalone command. Follow the Master Skill and inspect each script's CLI/help and imports before running it.
-- Check the current Gemini runtime and installed dependencies before selecting an engine.
+- Check the current Gemini runtime and installed dependencies before selecting an engine; run `python3 scripts/check_dependencies.py` before production rendering.
+- `render_reel.py` is a legacy browser renderer, not the supported default. It requires Playwright plus Chromium; those are deliberately excluded from the core requirements and CI.
 - Do not install packages or download assets without user approval.
 - Do not claim a test passed unless it was actually executed in the target runtime.
 - The production caption renderer supports Devanagari and mixed Hindi/English through Pillow RAQM + Noto Sans Devanagari. The regression suite exercises this main path; run `python3 scripts/test_hindi_render.py` and visually inspect its diagnostic frame before production delivery.

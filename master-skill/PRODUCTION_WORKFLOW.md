@@ -32,14 +32,10 @@ Keep original media read-only. Work from project copies where conversion is need
 Before rendering, verify the active Gemini environment rather than relying on historical machine snapshots:
 
 ```bash
-python3 --version
-ffmpeg -version
-ffprobe -version
-python3 -c "import PIL, numpy, scipy, fontTools; from PIL import features; print('Pillow', PIL.__version__, 'RAQM', features.check_feature('raqm'), 'NumPy', numpy.__version__, 'SciPy', scipy.__version__, 'fontTools', fontTools.__version__)"
-fc-match "Noto Sans Devanagari"
+python3 scripts/check_dependencies.py
 ```
 
-The production caption path uses Noto Sans Devanagari with Pillow RAQM for Hindi and mixed Hindi/English, plus Noto Sans for Latin runs. RAQM and a matching Devanagari font are mandatory for Devanagari output; Latin-only output can continue without them. The regression suite exercises the actual main caption renderer. Do not install packages or download files without approval; if a required Hindi dependency is absent, stop the Devanagari render and report the blocker.
+The core dependency contract and pinned Python baseline are documented in [`DEPENDENCIES.md`](DEPENDENCIES.md) and [`requirements.txt`](requirements.txt). The preflight verifies the actual fonts, Pillow RAQM, FFmpeg/FFprobe and H.264/AAC encoders. GitHub Actions validates the repository's Python 3.11 Linux baseline; it does not prove the active Gemini runtime is identical.
 
 ## 3. Intake and scene planning
 
