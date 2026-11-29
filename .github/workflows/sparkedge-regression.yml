@@ -54,7 +54,7 @@ jobs:
           python master-skill/scripts/check_dependencies.py
       - name: Compile Python scripts
         run: |
-          python -m compileall -q master-skill
+          PYTHONPYCACHEPREFIX="$RUNNER_TEMP/sparkedge-pycache" python -m compileall -q master-skill
       - name: Test branding timeline assembly
         run: |
           python master-skill/scripts/test_branding_timeline.py
