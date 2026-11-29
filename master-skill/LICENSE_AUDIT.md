@@ -12,7 +12,7 @@ The Faceless Shorts source package is staged separately and its README describes
 
 No blanket MIT, Apache or other open-source licence is asserted for the user-supplied SparkEdge Skill, logo, branding media or other user-owned material.
 
-## Newly identified upstream reference — pending integration review
+## Additional upstream reference — read-only review complete
 
 The user supplied https://github.com/hassancs91/claude-faceless-shorts-creator for comparison. Its public repository contains an explicit MIT License (copyright (c) 2026 Hasan Aboul Hasan), which permits use, modification and redistribution subject to retaining the copyright and permission notice. The README describes three tracks (Remotion/TSX, fal.ai generative video, and Vox-style collage), ElevenLabs word-timed narration, phone-scale frame QA, and library-first SFX/music.
 
