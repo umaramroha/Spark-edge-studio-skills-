@@ -2,6 +2,8 @@
 
 This manifest records the separate branding package created after the original working Skill. The logo was not part of the original Skill; it is a later brand addition. The newly supplied brand master is immutable.
 
+**Historical phase note:** The Part 3, Part 5 and Part 6 labels in the dated sections below refer to an earlier repository-audit sequence. They do not mean the current six-part work plan is complete. Under the current plan, Part 5 (A–E) is in progress and the current Part 6 final independent verification is still pending.
+
 ## Newly created brand identity files (Dropbox source: `/sparkedge_branding_v1/`)
 
 - `logo/SPARKEDGE_MASTER_ORIGINAL.png` — master source; 156,704 bytes in Dropbox; preserve byte-for-byte.
@@ -46,7 +48,7 @@ At render time, copy only verified, role-approved assets into the project-local 
 
 Keep source files unchanged. Copy approved binary assets into the final package only after their exact role and integrity are verified. If an animation is unavailable but the verified static master logo is staged, use the static logo. If no approved logo binary is staged in the active runtime, skip branding and report the missing asset. Never substitute a newly generated or recolored logo.
 
-## Branding module integration (Part 3)
+## Historical branding module integration note (previous phase numbering)
 
 - Added `master-skill/BRANDING_MODULE.md`: standalone workflow, source-of-truth asset roles, animation approval gate, project staging layout, render command and QA checklist.
 - Added `master-skill/brand_config.example.json`: safe default with watermark disabled and no animations.
@@ -63,7 +65,7 @@ Keep source files unchanged. Copy approved binary assets into the final package 
 - Automated semantic scene selection remains an active multimodal-model task after contact-sheet inspection; the Python helper does not claim to understand scene meaning. Continuous subject tracking is not implemented.
 - GitHub Actions run [46158059572](https://github.com/umaramroha/Spark-edge-studio-skills-/actions/runs/46158059572) completed successfully for the Part 4 code/docs commits. At that time, Gemini runtime verification and inspection of the user's Dropbox-supplied animation/video binaries remained outstanding; later asset uploads and metadata checks are recorded in the current status below.
 
-## Production workflow integration (Part 5)
+## Historical production workflow integration note (previous phase numbering)
 
 - Added `master-skill/PRODUCTION_WORKFLOW.md` as the single end-to-end runbook: project layout, runtime preflight, media intake, scene/timing preparation, audio policy, render command, optional branding, QA and delivery.
 - Linked the runbook from the Master Skill and scripts README.
@@ -73,7 +75,7 @@ Keep source files unchanged. Copy approved binary assets into the final package 
 - GitHub Actions run [46159704575](https://github.com/umaramroha/Spark-edge-studio-skills-/actions/runs/46159704575) completed successfully: dependency installation, Python compilation and the full synthetic regression suite all passed. It ran on commit `92f898a`; the later `7a45906` manifest-only update was not part of that run.
 - No original Skill files were changed. `original/SKILL.md` remains the immutable source.
 
-## Final verification status (Part 6)
+## Historical final-verification snapshot (previous phase numbering)
 
 - Latest verified original Skill blob SHA: `d15e1562a4a613961039f4bfe328eb44b5a9a65d` (14,097 characters); unchanged.
 - The Part 6 closing verification was completed on commit `b4b13cb4825b6d9963015ffdc27d9ce50d6fdf21`; workflow run [46160034060](https://github.com/umaramroha/Spark-edge-studio-skills-/actions/runs/46160034060) passed all steps.
