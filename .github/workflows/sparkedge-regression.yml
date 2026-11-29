@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - "master-skill/scripts/**"
-      - "master-skill/assets/branding/**"
+      - "master-skill/assets/**"
       - "master-skill/*.md"
       - "master-skill/*.json"
       - "docs/*.md"
@@ -15,6 +15,7 @@ on:
   pull_request:
     paths:
       - "master-skill/scripts/**"
+      - "master-skill/assets/**"
       - "master-skill/*.md"
       - "master-skill/*.json"
       - "docs/*.md"
