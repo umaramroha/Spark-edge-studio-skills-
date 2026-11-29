@@ -18,7 +18,7 @@ The user supplied https://github.com/hassancs91/claude-faceless-shorts-creator f
 
 **Identity check:** this is **not the same source package** currently staged at `source-packages/faceless-shorts/`. The staged package describes six styles (Deep Dive 3D, Night File 3D, Inside Out, Stick Story, Paper Atlas, Tall Tale 3D), local Kokoro voice and Whisper timing, and a headless-Chrome/FFmpeg renderer. Its files and architecture do not match the newly supplied repository's Remotion/ElevenLabs/fal.ai structure. There is therefore no evidence that the current staged package was customized from this exact GitHub repository.
 
-**Required next step:** keep this repository as a required SparkEdge reference candidate and mark its adaptation as **PENDING**. Inspect its skills, reusable code patterns, QA, caption timing, sound design and project structure against the existing SparkEdge/Gemini workflow; selectively adapt compatible improvements while preserving SparkEdge's working renderer, Hindi/Hinglish support, narration-duration rules, approved branding and no-preview policy. Do not wholesale replace the current engine or assume Claude Code/ElevenLabs/fal.ai dependencies are available in Gemini. Retain the MIT notice for any code copied or adapted. Check the provenance/licence of bundled media individually before reusing those assets.
+**Review result:** the reference was inspected read-only and its compatible directing/workflow ideas have been selectively reflected in the existing SparkEdge Master Skill and production runbook. No code, bundled media, Remotion setup, ElevenLabs integration, fal.ai integration or Node dependencies were copied or imported. The upstream MIT notice must be retained if any of its code is reused in a future, separately approved change. Bundled media rights would still require individual review before reuse. This review does not change the separate licensing/provenance status of `source-packages/faceless-shorts/`.
 
 ## Findings
 
@@ -53,9 +53,10 @@ The user supplied https://github.com/hassancs91/claude-faceless-shorts-creator f
 - [x] Confirmed Faceless staged root has no `LICENSE` or `NOTICE` file.
 - [x] Confirmed the supported Master Skill dependency manifest does not include Faceless voice/model packages or Skia.
 - [x] Clarified that the supported Master Skill uses Faceless style/workflow concepts only, not its renderer/vendor code.
+- [x] Completed the separate GitHub reference review as read-only; selectively adapted workflow ideas without copying code, media or runtime dependencies.
 - [ ] Obtain and verify the Faceless source code licence/ownership basis before further redistribution or copying its code/assets.
 - [ ] Independently verify rights to user-supplied logo/animation files if they are not wholly owned/controlled by the user.
 
 ## Final status
 
-**Part 5C documentation corrections are complete; the Faceless source package remains a restricted/unverified licensing item.** The supported Master Skill's identified code adaptation has its required MIT notice. This audit does not certify rights in user-supplied source/brand materials or grant permission to redistribute them.
+**Part 5C documentation corrections are complete. The separate GitHub reference review for Part 5D is complete as a read-only, concepts-only review.** The distinct staged Faceless source package remains a restricted/unverified licensing item. The supported Master Skill's identified code adaptation has its required MIT notice. This audit does not certify rights in user-supplied source/brand materials or grant permission to redistribute them.
