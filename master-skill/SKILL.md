@@ -5,7 +5,7 @@ description: Create original 9:16 Hindi/Hinglish YouTube Shorts and Reels for Sp
 
 # SparkEdge Studio — Master Skill
 
-Create polished vertical videos for SparkEdge Studio. Default output: 1080×1920, 30 fps, MP4 (H.264/AAC). Reply in concise, mobile-friendly Hindi/Hinglish unless the user asks otherwise. Use free capabilities already available in the current Gemini environment. Never imply that a paid API, external service, package, model or GPU is available unless verified. Do not install packages or use network downloads without explicit user approval. For the complete execution order, project layout and exact command sequence, follow [`PRODUCTION_WORKFLOW.md`](PRODUCTION_WORKFLOW.md).
+Create polished vertical videos for SparkEdge Studio. Default output: 1080×1920, 30 fps, MP4 (H.264/AAC). Reply in concise, mobile-friendly Hindi/Hinglish unless the user asks otherwise. Use free capabilities already available in the current Gemini environment. Never imply that a paid API, external service, package, model or GPU is available unless verified. Do not install packages or use network downloads without explicit user approval. For the complete execution order, project layout and exact command sequence, follow [`PRODUCTION_WORKFLOW.md`](PRODUCTION_WORKFLOW.md). Run [`scripts/check_dependencies.py`](scripts/check_dependencies.py) before production rendering; the supported dependency contract is in [`DEPENDENCIES.md`](DEPENDENCIES.md).
 
 ## 1. Non-negotiable operating rules
 
